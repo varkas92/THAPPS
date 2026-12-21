@@ -235,17 +235,31 @@ function resetCamera(){
 function mapCursor(){
  return $('view').value!=='3d'||dragMode==='pan'?'grab':dragMode==='rotate'?'crosshair':'zoom-in'
 }
+const cameraText=document.createElement('span');
+const switch3D=document.createElement('button');
+switch3D.type='button';
+switch3D.textContent='Switch to 3D from this view';
 function setTool(tool){
  dragMode=tool;
- document.querySelector('.cameraModes').hidden=$('view').value!=='3d';
- $('cameraReset').hidden=$('view').value!=='3d';
+ const in3D=$('view').value==='3d';
+ document.querySelector('.cameraModes').hidden=!in3D;
+ $('cameraReset').hidden=!in3D;
  $$('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));
- $('cameraHint').textContent={rotate:'Drag to rotate · Shift-drag to pan · Scroll to zoom',pan:'Drag to move the network · Scroll to zoom',zoom:'Drag up to zoom in or down to zoom out'}[tool];
- if($('view').value!=='3d')$('cameraHint').textContent='Drag to pan · Scroll to zoom · Switch to 3D from this view';
+ cameraText.textContent=in3D
+  ? {rotate:'Drag to rotate · Shift-drag to pan · Scroll to zoom',pan:'Drag to move the network · Scroll to zoom',zoom:'Drag up to zoom in or down to zoom out'}[tool]
+  : 'Drag to pan · Scroll to zoom · ';
+ switch3D.hidden=in3D;
  for(const m of modes)layers[m].canvas.style.cursor=mapCursor();
  hideTips()
 }
 function setupCamera(){
+ $('cameraHint').replaceChildren(cameraText,switch3D);
+ switch3D.onclick=()=>{
+  const projection=$('view');
+  projection.value='3d';
+  projection.dispatchEvent(new Event('change',{bubbles:true}));
+  document.querySelector('[data-tool="rotate"]').focus({preventScroll:true})
+ };
  $$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
  $('cameraFit').onclick=fit;
  $('cameraReset').onclick=resetCamera;

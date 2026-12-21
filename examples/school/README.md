@@ -12,10 +12,19 @@ or simulation is needed.
 | --- | --- |
 | [Network design maps](https://varkas92.github.io/THAPPS/school/design.html) | Choose **S0 → S1** and **Insulation thickness** to see where the return insulation changed. |
 | [Network performance maps](https://varkas92.github.io/THAPPS/school/performance.html) | Open **Scenario comparison** for the five-day results across all eight configurations. Try **S1 / S2 · Heat traps** to compare the technical rooms. |
-| [S0 dashboard](https://varkas92.github.io/THAPPS/school/S0.html) | Select **All** and press **Play** to follow circulation second by second in a 121-second baseline test before the first water draws. |
+| [S0 dashboard](https://varkas92.github.io/THAPPS/school/S0.html) | In **Max**, select **Cold distribution** and **TWPE · inner surface**. Inspect `FM_L014` to see where cold-water exposure peaked over five days. |
 
-The two maps compare configurations. The dashboard lets you inspect
-individual pipes, valves and heaters. Its maxima cover only the short test.
+The dashboard opens in **Max**, which shows the five-day baseline results.
+Select **All** and press **Play** to follow circulation before the first
+water draws. The HTML includes 360 one-second reports, from Thursday
+06:00:00 to 06:05:59.
+
+For playback across all five days, [run the assessment](assessment/README.md)
+and [build the dashboards](maps/README.md#individual-scenario-dashboards)
+from the completed batch. Open the resulting `S0.html` and choose
+**Open history** to select `S0.thapps` from the same export. The public
+download contains the HTML only.
+
 [Open the gallery](https://varkas92.github.io/THAPPS/) to download the examples for offline use.
 
 ## Try the example

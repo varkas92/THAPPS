@@ -12,9 +12,12 @@ header{height:var(--head);background:var(--nav);color:white;display:flex;align-i
 #cameraBar button{border-radius:6px;height:30px;font-weight:600;gap:6px}
 #cameraBar button[aria-pressed=true]{background:var(--teal);color:white}
 #cameraHint{color:var(--muted)}
+#cameraHint button{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+#cameraBar #cameraHint button{padding:0 3px}
+#cameraHint button:hover{background:var(--mint);text-decoration-thickness:2px}
 #cameraFit{box-shadow:-5px 0 0 -4px var(--line);margin-left:5px}
 .mapPane canvas:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
-@media(max-width:1100px){#cameraHint{display:none}}
+@media(max-width:1100px){#cameraHint span{display:none}}
 @media(max-width:730px){
  #cameraBar{padding:7px 9px;gap:5px}
  #cameraBar button{height:34px;padding:0 8px}
