@@ -1,20 +1,54 @@
 # School
 
-This example compares seven configurations in sequence. S0 is the baseline.
+This worked example includes the networks, input workbooks and scripts
+for comparing plumbing designs and operating schedules in a school.
+[Install THAPPS](../../README.md#get-started) and run the commands below
+from the repository root.
+
+## Try the example
+
+1. Open the [interactive guide](../../docs/interactive/mixers_and_heaters.html)
+   in a browser from your downloaded copy. Change a tap demand, follow
+   the hot and cold flows through the mixers and check a heater volume.
+   The guide works offline without running a simulation.
+2. Check the baseline inputs and run the first five seconds of S0.
+
+   ```console
+   python examples/school/assessment/run.py --cases S0 --validate
+   python examples/school/assessment/run.py --cases S0 --duration 5
+   ```
+
+3. [Copy the baseline inputs](#copy-the-baseline-inputs) to try your own
+   changes, or [run the study](#4-run-the-study) to compare configurations.
+
+## Study configurations
+
+The main study compares seven configurations in sequence. S0 is the baseline.
 S1 combines relocation, pipe revisions, a lower circulation request and
 thicker return insulation. S2 introduces heat traps and S3 changes
 the cold-water routing. S4X, S5X and S6X explore temperature and pump
 scheduling changes outside the adopted thermal design criteria.
-
-Follow the [THAPPS installation instructions](../../README.md#get-started)
-and run all commands from the repository root. This example uses the same
-THAPPS installation as every other network. See the [workbook guide](../../docs/input_workbooks.md)
-for input conventions.
+The optional [S7X comparison](assessment/README.md#optional-s7x-comparison)
+retains the S6X pump schedule and restores the S3 temperature settings.
 
 Use one revision of THAPPS for the feasibility checks, assessment and
 contribution analysis you intend to compare. Results may change as the
-model evolves. For the paper's original results, use the corresponding
-Zenodo archive.
+model evolves. To reproduce the paper, use the calculation source, inputs and
+environment archived with the study.
+
+## Where to start
+
+| Task | Guide or files |
+| --- | --- |
+| Check the installation without running a simulation | [Validate the school inputs](#3-validate-and-test-the-installation) |
+| Inspect the networks, workbooks and demand patterns | [Model files](#1-identify-the-model-files) and [case inputs](inputs) |
+| Review the design criteria and pipe classifications | [Example settings](#2-understand-the-example-settings), [configuration](config.py) and [functional classification](../../docs/input_workbooks.md#functional-classification) |
+| Follow how the example passes a case to THAPPS | [Shared school functions](school_example_utilities/cases.py) |
+| Check circulation and design loads | [Feasibility checks](feasibility/README.md) |
+| Simulate operating schedules | [Five-day assessment](assessment/README.md) |
+| Compare designs and performance across cases | [Network maps](maps/README.md) |
+| Inspect one run or plot selected nodes and pipes | [Individual dashboards](maps/README.md#individual-scenario-dashboards), [saved time series](maps/README.md#add-time-series-to-a-single-case-map) and [live viewer](../../docs/input_workbooks.md#inspect-a-network-window) |
+| Estimate the contributions to S0–S1 energy savings | [Supplementary analysis](analysis/README.md) |
 
 ## 1. Identify the model files
 
@@ -28,15 +62,69 @@ read the example settings described in Section 2 below.
 | `inputs/physical_properties.xlsx` | Shared fluid and material properties |
 
 Use lower-case folder names such as `s1` and upper-case case labels such as
-`S1` on the command line. For assessment and the circulation-only check,
-each ordinary pipe starts with water and pipe material at its own
-`initial_T` from the Pipes sheet. The surrounding temperature is `room_T`.
-THAPPS calculates both surface temperatures. No starting-temperature CSV
-is required for assessment.
+`S1` on the command line. For the S0–S6X assessments and the circulation-only
+check, the water and wall of each ordinary pipe start at its `initial_T`
+from the Pipes sheet. The surrounding temperature is `room_T`. THAPPS
+calculates both surface temperatures.
+
+S7X uses the S3 network. The assessment script automatically reads the
+[supplied Friday 06:00 snapshot](inputs/s7x/S7X_friday_0600_bulk.csv)
+to initialise water and wall temperatures at Thursday 06:00.
 
 The feasibility script saves the water and wall temperatures at the end
 of circulation in `circulation_bulk.csv`. Both maximum draws start
 independently from this same snapshot, which the script reads automatically.
+
+### Copy the baseline inputs
+
+Create a new folder named `my_network` in the repository root. Copy the
+three files below into it so you can edit your model independently of
+the supplied example.
+
+| Source | Name in `my_network` |
+| --- | --- |
+| [S0 network](inputs/s0/network.inp) | `network.inp` |
+| [S0 assessment workbook](inputs/s0/network_properties_assessment.xlsx) | `network_properties.xlsx` |
+| [Physical properties](inputs/physical_properties.xlsx) | `physical_properties.xlsx` |
+
+Save the following script in the repository root and run it there.
+It uses the school controller settings for S0 and saves one minute of
+reports in `my_network/results/trial_01`.
+
+```python
+from pathlib import Path
+from examples.school.config import coupling_options
+from thapps.coupled import load_model
+
+folder = Path("my_network")
+model = load_model(
+    folder / "network.inp",
+    folder / "network_properties.xlsx",
+    folder / "physical_properties.xlsx",
+)
+results = model.run(
+    duration_s=60,
+    time_step_s=1,
+    output_dir=folder / "results" / "trial_01",
+    coupling_options=coupling_options("S0", assessment=True, patterns=model.inputs.patterns),
+)
+print(results.summary["report_frames"])
+```
+
+A complete run prints `61`, counting the initial state. To see a change
+within the first minute, adjust `initial_T` for one ordinary pipe in
+`Pipes`, save the workbook and rerun the script with a new output folder
+such as `trial_02`. [Compare the saved temperatures](../../docs/input_workbooks.md#read-saved-time-series)
+for that pipe. To study a change in `Patterns`, extend the run to include
+the draw you edited.
+
+For another building, use the [general Python interface](../../docs/input_workbooks.md#run-your-own-network)
+and choose the controller settings for that network. Match identifiers
+between the INP and workbook, use [Darcy–Weisbach and absolute roughness](../../docs/input_workbooks.md#hydraulic-settings-and-diagnostics)
+and review the [mixer and heater conventions](../../docs/input_workbooks.md#identifiers-and-equipment).
+The [school criteria](config.py) and [map layouts](maps/layouts) describe
+this example. See the [reuse terms](#reusing-the-school-example) when
+adapting its data.
 
 ### Read the school identifiers
 
@@ -310,11 +398,8 @@ The map layouts and presentation settings belong to the School figure
 templates. The simulation does not read them. Each new batch writes its own
 indexes, logs, results and JSON summaries.
 
-The optional [S7X comparison](assessment/README.md#optional-s7x-comparison)
-retains the S6X pump timetable, restores the S3 temperature settings and
-uses a separate S7X initial state. Add `--include-s7x` when building
-the maps or the school dashboards from an eight-case batch. The
-contribution analysis keeps its own case selection.
+Add `--include-s7x` when building maps or school dashboards from an
+eight-case batch. The contribution analysis keeps its own case selection.
 
 For detailed inspection, build [one generic dashboard per case](maps/README.md#individual-scenario-dashboards).
 The two paper maps compare configurations. The individual dashboards
@@ -323,9 +408,17 @@ The HTML files and their time histories are generated results.
 
 ## 3. Validate and test the installation
 
+Check the school inputs without starting a simulation.
+
 ```console
 python examples/school/feasibility/run.py --validate
 python examples/school/assessment/run.py --validate
+```
+
+To try both simulations and build the design map, run the following
+commands.
+
+```console
 python examples/school/feasibility/run.py --duration 2 --workers 2
 python examples/school/assessment/run.py --duration 5 --workers 2
 python examples/school/maps/build.py --only design
@@ -350,7 +443,12 @@ check, edit `network_properties_feasibility.xlsx` and use the feasibility
 launcher instead. Each check verifies that the selected model can be
 prepared. Neither compares your choices with the paper. Developers can
 run [the school reference tests](../../tests/test_school_reference.py)
-separately on an unedited copy.
+separately on an unedited copy. Changing a design may cause a reference
+test to fail even when the new design is valid.
+
+```console
+python -m unittest tests.test_school_reference
+```
 
 ## 4. Run the study
 
