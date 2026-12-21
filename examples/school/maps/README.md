@@ -1,11 +1,15 @@
 # School network maps
 
-Run the commands from the repository root. The builder produces standalone
-HTML files in `examples/school/maps/results/`. Use `--output-dir` for another
-destination. Rebuilding the two paper maps replaces their HTML files there.
-The builder only reads the simulation outputs. Open the generated files
-directly in a browser. Both maps embed their data, styles and Canvas
-renderer, so they work offline.
+[Explore the school comparison maps and S0 dashboard](../README.md#explore-the-results)
+in your browser. The saved performance example includes an indicator plot
+and CTMI sensitivity analysis in addition to the standard map builder output.
+
+To build your own maps, run the commands below from the repository root.
+The builder creates `examples/school/maps/results/` by default. Use
+`--output-dir` to choose another destination. Rebuilding the school
+comparison maps replaces the corresponding HTML files there and leaves
+the simulation outputs unchanged. Each map embeds its data, styles and
+Canvas renderer. Open the HTML file directly in a browser to use it offline.
 
 Use **Projection** to switch between plan, elevation and 3D views.
 Drag to pan in a plan view. In 3D, drag to rotate, hold Shift to pan
@@ -135,9 +139,9 @@ check that the index, chunks and indicators came from the same run.
 
 ## Individual scenario dashboards
 
-Use the generic THAPPS viewer for a single case. Keep the two paper maps
-in the parent results folder. Each scenario has its own dashboard in
-`results/dashboards/`, which also holds its matching time history.
+Use the THAPPS viewer to inspect a single case. By default, the builder
+saves each dashboard and its matching time history in `results/dashboards/`.
+The school comparison maps stay in the parent `results/` folder.
 
 For the school batch, set `$batch` to the directory that contains
 `batch_status.json` and the S0 through S6X folders. If S7X is present
@@ -158,7 +162,7 @@ solver before preparing the set. It leaves the original files in place.
 | Generated file | What a reader can do |
 | --- | --- |
 | `Network_Design_Maps.html` | Compare consecutive designs, including S6X → S7X when selected |
-| `Network_Performance_Maps.html` | Compare paper indicators, maps and inlet profiles offline |
+| `Network_Performance_Maps.html` | Compare performance indicators, maps and inlet profiles offline |
 | `dashboards/S3.html` | Inspect S3, including the whole-run maps, TWPE tools and opening reports |
 | `dashboards/S3.thapps` | Choose **Open history** in S3 to reach every saved second of that case |
 

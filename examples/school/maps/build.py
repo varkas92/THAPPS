@@ -727,7 +727,7 @@ def school_heater_boundaries(case):
 
 
 def build_dashboards(args):
-    """Keep generic case viewers separate from the two comparative paper maps."""
+    """Save individual dashboards separately from the school comparison maps."""
     from thapps.dashboard import Case, export_dashboard
 
     cases = _dashboard_sources(args)

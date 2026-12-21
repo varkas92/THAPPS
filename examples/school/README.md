@@ -1,17 +1,31 @@
 # School
 
-This worked example includes the networks, input workbooks and scripts
-for comparing plumbing designs and operating schedules in a school.
-[Install THAPPS](../../README.md#get-started) and run the commands below
-from the repository root.
+Compare plumbing designs and operating schedules for a school, then
+adapt the networks and input workbooks to try your own changes.
+
+## Explore the results
+
+Open any of these interactive examples in your browser. No installation
+or simulation is needed.
+
+| Example | What to try first |
+| --- | --- |
+| [Network design maps](https://varkas92.github.io/THAPPS/school/design.html) | Choose **S0 → S1** and **Insulation thickness** to see where the return insulation changed. |
+| [Network performance maps](https://varkas92.github.io/THAPPS/school/performance.html) | Open **Scenario comparison** for the five-day results across all eight configurations. Try **S1 / S2 · Heat traps** to compare the technical rooms. |
+| [S0 dashboard](https://varkas92.github.io/THAPPS/school/S0.html) | Select **All** and press **Play** to follow circulation second by second in a 121-second baseline test before the first water draws. |
+
+The two maps compare configurations. The dashboard lets you inspect
+individual pipes, valves and heaters. Its maxima cover only the short test.
+[Open the gallery](https://varkas92.github.io/THAPPS/) to download the examples for offline use.
 
 ## Try the example
 
-1. Open the [interactive guide](../../docs/interactive/mixers_and_heaters.html)
-   in a browser from your downloaded copy. Change a tap demand, follow
-   the hot and cold flows through the mixers and check a heater volume.
-   The guide works offline without running a simulation.
-2. Check the baseline inputs and run the first five seconds of S0.
+1. Open the [interactive mixer and heater guide](https://varkas92.github.io/THAPPS/school/mixers_and_heaters.html).
+   Change a tap demand, follow the hot and cold flows through the mixers
+   and check a heater volume. You can also open the
+   [local HTML file](../../docs/interactive/mixers_and_heaters.html) offline.
+2. [Install THAPPS](../../README.md#get-started). From the repository root,
+   check the baseline inputs and run the first five seconds of S0.
 
    ```console
    python examples/school/assessment/run.py --cases S0 --validate
@@ -33,8 +47,8 @@ retains the S6X pump schedule and restores the S3 temperature settings.
 
 Use one revision of THAPPS for the feasibility checks, assessment and
 contribution analysis you intend to compare. Results may change as the
-model evolves. To reproduce the paper, use the calculation source, inputs and
-environment archived with the study.
+model evolves. To reproduce a published study, use the calculation source,
+inputs and environment archived with that study.
 
 ## Where to start
 
@@ -402,9 +416,8 @@ Add `--include-s7x` when building maps or school dashboards from an
 eight-case batch. The contribution analysis keeps its own case selection.
 
 For detailed inspection, build [one generic dashboard per case](maps/README.md#individual-scenario-dashboards).
-The two paper maps compare configurations. The individual dashboards
-show the network, equipment and selected reports for a single configuration.
-The HTML files and their time histories are generated results.
+The school comparison maps cover multiple configurations. Each dashboard
+shows the network, equipment and selected reports for one configuration.
 
 ## 3. Validate and test the installation
 
@@ -441,8 +454,8 @@ python examples/school/assessment/run.py --cases S3 --validate
 This reads only the selected assessment inputs and settings. For a design
 check, edit `network_properties_feasibility.xlsx` and use the feasibility
 launcher instead. Each check verifies that the selected model can be
-prepared. Neither compares your choices with the paper. Developers can
-run [the school reference tests](../../tests/test_school_reference.py)
+prepared. Neither compares your choices with the reference configurations.
+Developers can run [the school reference tests](../../tests/test_school_reference.py)
 separately on an unedited copy. Changing a design may cause a reference
 test to fail even when the new design is valid.
 
@@ -460,9 +473,13 @@ python -m unittest tests.test_school_reference
    the contributions of circulation flow, relocation with revised pipe design
    and return insulation. It reads the assessment workbooks directly.
 
-Generated files stay under the workflow that created them unless an
-alternative output directory is supplied. Keep the original input files
-and software alongside archived results for reproducibility.
+THAPPS creates the `results/` folders when you run each workflow.
+A fresh clone contains the inputs and scripts. By default, the assessment
+writes a dated batch under `examples/school/assessment/results/` and the
+map builder writes the school comparison maps to `examples/school/maps/results/`.
+Individual dashboards go in its `dashboards/` subfolder. Use `--output-dir`
+to choose another destination. Keep the original inputs and software with
+any results you archive.
 
 ### Reading the progress log
 
