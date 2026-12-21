@@ -15,7 +15,27 @@ results/
 
 # Temporary outputs
 *.html
+*.thapps
 
 # OS
 .DS_Store
 Thumbs.db
+
+# Python packaging and local environments
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Handwritten, offline worked examples
+!/docs/interactive/*.html
+
+# HTML templates used by the package's map exporters
+!/thapps/assets/indicator_dashboard.html
+!/thapps/assets/network_dashboard.html
+
+# Local lint cache
+.ruff_cache/
+
+# Metadata accompanying single-case dashboard exports
+*.audit.json

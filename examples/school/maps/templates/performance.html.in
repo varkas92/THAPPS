@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>THAPPS · Network performance maps</title>
+<style>__MAP_STYLE__
+#tmvp{margin:4px 24px 20px;padding:20px 22px;background:#fff;border:1px solid #dce5ec;border-radius:12px;color:#152e43;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;font-variant-numeric:tabular-nums;scroll-margin-top:145px}
+#tmvp h2{font-size:21px;font-weight:675;margin:0 0 3px;letter-spacing:-.35px}
+#tmvp .tphead,#tmvp .tpcontrols,#tmvp .tpbuttons,#tmvp .tpnav,#tmvp .tptools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#tmvp .tphead,#tmvp .tpnav{justify-content:space-between}
+#tmvp .tptools{align-items:flex-end}#tmvp .tptools label{font-size:11px;color:#52687b;font-weight:620;display:grid;gap:3px}
+#tmvp button,#tmvp select{padding:7px 10px;cursor:pointer;border:1px solid #c6d4dd;font-size:13px;min-height:34px;font-weight:540}
+#tmvp select{max-width:100%}#tmvp button{background:#fff}#tmvp button:hover{background:#eaf3f6}
+#tmvp #tp-svg{background:#174969;color:white;border-color:#174969}#tmvp #tp-svg:hover{background:#1c628d}
+#tmvp .tpsub{color:#4b6475;font-size:13px}#tmvp .tphelp,#tmvp details{font-size:12px;color:#50687a}
+#tmvp .tpcontrols{margin:16px 0 12px;gap:12px}#tmvp .tpbuttons{gap:6px}
+#tmvp #tp-choices button{color:#5c7486;padding:5px 9px;min-height:30px;display:inline-flex;align-items:center;gap:6px}
+#tmvp #tp-choices button[aria-pressed=true]{color:var(--pc);border-color:var(--pc);font-weight:720;background:#f7fbfc}
+#tmvp #tp-summary{color:#174b51;background:#edf6f6;font-size:13px;border-radius:6px;padding:9px 12px}
+#tmvp .tpscroll{overflow:auto;margin:6px 0}
+#tmvp #tp-line,#tmvp #tp-bars{max-width:1340px;margin:auto}
+#tmvp .tpscroll svg{width:100%;min-width:680px;height:auto;display:block;overflow:visible}
+#tmvp #tp-line svg{cursor:crosshair;touch-action:pan-y}
+#tmvp #tp-bars svg{min-width:840px}
+#tmvp .tpnav{padding:2px 0 7px}
+#tmvp #tp-buttons button,#tmvp #tp-cards button{padding:4px 8px;font-size:12px;min-height:26px}
+#tmvp #tp-buttons button:disabled{opacity:.5;cursor:default}
+#tmvp #tp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin:3px 0 15px}
+#tmvp .tpcard{padding:10px 12px;border:1px solid #e1eaf0;border-left:3px solid var(--pc);background:#f7fafc;border-radius:6px;line-height:1.55;min-width:0}
+#tmvp .tpcard strong{color:var(--pc);font-size:15px}#tmvp .tpcard b{font-size:15px}#tmvp .tpcard code{color:#304c62;font-size:12px;overflow-wrap:anywhere}
+#tmvp .tpcard div{font-size:12px}#tmvp .tpcard div+div{margin-top:2px}
+#tmvp .tpcard button{float:right}#tmvp details{margin-top:12px;max-width:1140px}#tmvp summary{font-weight:620;cursor:pointer}#tmvp details p{margin:7px 0}
+#tmvp .tp-hit{cursor:pointer;fill:transparent}#tmvp .tp-hit:hover{fill:#125974;fill-opacity:.06}
+#tmvp :focus-visible{outline:3px solid #79bbc7;outline-offset:2px}
+#tmvp #tp-error{color:#922d18;padding:12px}
+#tp-jump{font-size:13px;white-space:nowrap;background:#e6f3f2;border-color:#bfdedb;color:#155954}
+@media(max-width:950px){#tmvp{margin:5px 12px 16px;padding:16px 14px;scroll-margin-top:8px}}
+@media print{#tmvp .tptools,#tmvp .tpnav,#tmvp #tp-cards,#tmvp details,#tp-jump{display:none}#tmvp .tpscroll{overflow:visible}#tmvp .tpscroll svg,#tmvp #tp-bars svg{min-width:0}#tmvp{break-inside:avoid}}
+
+#tmvp #tp-diagram{max-width:none;margin:8px 0 0}#tmvp #tp-diagram summary{font-size:13px}
+#tmvp #tp-diagram .tpscroll{max-width:1230px;margin:6px auto}
+#tmvp #tp-diagram svg{min-width:765px;max-height:225px}
+#tmvp #tp-diagram .rt-segment.dim{opacity:.29}
+#tmvp .tp-head-actions{display:flex;gap:6px;flex-wrap:wrap}
+#tmvp select,#tmvp button{border-radius:5px}
+#tmvp #tp-sub{max-width:375px}
+@media print{#tmvp #tp-diagram{display:none}}
+#tmvp.card{margin:0 0 16px;padding:16px 19px;border:1px solid var(--line);font-family:inherit;color:var(--ink)}
+#tmvp.card h2{font-size:17px}#tmvp.card .tptools label{display:grid;gap:4px;font-size:12px}#tmvp.card select{padding:4px 27px 4px 10px;max-width:100%}
+#tmvp .tphead>*{min-width:0;max-width:100%}#tmvp .tptools label{min-width:0;max-width:100%}#tmvp #tp-svg{background:var(--teal);border-color:var(--teal)}
+@media(max-width:620px){#tmvp.card{padding:12px}#tmvp.card .tptools label{width:100%}}
+
+
+#network .tools{margin-left:0}
+#comparison .small.volumeNote{padding-top:0}
+#floatingInfo .pairedTreatment{border-block:1px solid var(--line);padding:6px 0;margin:6px 0;font-variant-numeric:tabular-nums}
+#floatingInfo .pairedTreatment div{display:flex;justify-content:space-between;gap:12px}
+#floatingInfo .pairedTreatment strong{color:var(--teal)}
+#assessmentNav nav a{border-bottom:2px solid transparent;padding:6px 9px 4px}
+#assessmentNav nav a[aria-current]{color:#8ff4de;border-color:#70d9c5}
+#network .legend .colorline{box-shadow:inset 0 0 0 1px #3156704d}
+#network .tools button{border:1px solid transparent}
+#network .tools button.bordered{border-color:#cbdbe3}
+#network .tools button:focus-visible,#assessmentNav a:focus-visible{outline:2px solid #13bba5;outline-offset:2px}
+#selectionNote{margin-left:auto}
+#mapFilters .caseRow{column-gap:12px}
+@media(min-width:1190px) and (max-width:1575px){
+ #mapFilters .caseRow{column-gap:8px;padding-inline:13px}
+ #mapFilters .caseRow .toggles{column-gap:4px}
+ #mapFilters .caseRow .toggles label{min-width:50px;padding-inline:6px}
+ #mapFilters .caseRow .tools{gap:3px}
+ #mapFilters .tools button{padding-inline:5px}
+}
+@media(max-width:1360px){
+ #mapFilters .caseRow .tools{order:3;flex-basis:100%}
+}
+#network .tools button{white-space:nowrap}
+#network .tools button[aria-pressed="true"],#network .tools button[aria-pressed="true"]:hover{color:#075e5b;background:#eef8f7;border-color:#b8d8d4}
+@media(max-width:640px){#network .tools{gap:4px}}
+/* The header belongs to the page. The controls belong to the map section. */
+.mainContent{--nav-height:var(--head)}
+#assessmentNav{position:sticky;top:0;z-index:50}
+#network,#comparison,#tmvp{scroll-margin-top:calc(var(--nav-height) + 10px)}
+#mapControls{position:sticky;top:var(--nav-height);z-index:20;background:white;border-radius:11px 11px 0 0}
+#mapControls #cameraBar{position:static}
+@media(max-width:910px){
+  .mainContent{--nav-height:92px}
+}
+@media(max-height:640px),(max-width:910px){
+  /* Keep the camera strip and part of the map visible when filters wrap. */
+  #mapFilters{max-height:clamp(100px,calc(100vh - var(--nav-height) - 240px),42vh);overflow-y:auto}
+  #mapFilters{max-height:clamp(100px,calc(100dvh - var(--nav-height) - 240px),42dvh)}
+}
+@media print{
+  #assessmentNav,#mapControls{position:static}
+  #mapFilters{max-height:none;overflow:visible}
+}
+</style></head><body>
+<header id="assessmentNav">
+<div class="brand"><svg width="35" height="34" viewBox="0 0 35 34" fill="none" aria-hidden="true"><path d="M5 7H28V27H17V17H5Z" stroke="#56d6c4" stroke-width="2.6" stroke-linejoin="round"/><g fill="white"><circle cx="5" cy="7" r="3.2"/><circle cx="28" cy="7" r="3.2"/><circle cx="17" cy="17" r="3.2"/><circle cx="28" cy="27" r="3.2"/></g></svg>THAPPS</div>
+<div class="headbar"></div>
+<h1>Network performance maps</h1><span class="testTitle">School · Five-day assessment</span><nav aria-label="Assessment"><a href="#network">Max maps</a><a href="#comparison">Scenario comparison</a><a href="#tmvp">TMV profiles</a></nav></header>
+<main class="mainContent">
+<section id="network" class="card">
+<div id="mapControls">
+<div id="mapFilters">
+<div class="cardTop caseRow"><h2>Max maps</h2>
+<div class="toggles" id="caseControls" role="group" aria-label="Scenarios"></div>
+<div class="tools" role="group" aria-label="Quick comparisons"><button data-preset="design">S0–S3</button><button data-preset="late">S3 + S4X–__LAST_PRESET__</button><button data-preset="main">S0–S6X</button>
+<!--extra-start--><button data-preset="setpoints" class="bordered" title="Compare temperature setpoints under the same circulation schedule">S6X / S7X · Setpoints</button><button data-preset="schedule" class="bordered" title="Compare continuous and scheduled circulation at the same setpoints">S3 / S7X · Schedule</button><button data-preset="all">All eight</button><!--extra-end--><button data-preset="none">Clear</button><button id="fig8" class="bordered" title="S1 and S2 · TWPE in the technical room">S1 / S2 · Heat traps</button></div>
+<span id="selectionNote" aria-live="polite"></span></div>
+<div class="options">
+<label class="metric">Map variable<select id="metric"></select></label>
+<label class="control" id="tlrpScaleControl" hidden>TLRP colour maximum<select id="tlrpScale">
+<option value="4">4</option><option value="6">6</option><option value="8">8</option>
+<option value="10">10</option><option value="12">12</option><option value="full" selected>Uncapped</option>
+</select></label>
+<label class="scope">Location filter<span class="inset"><span data-ico="filter"></span><select id="scope"><option value="all">All model links</option><option value="distribution">Distribution only</option><option value="cold_water_distribution">Cold distribution</option><option value="hot_water_distribution">Hot distribution</option><option value="production">Production</option><option value="local_tmv_only">Cold approaches to group TMVs</option></select></span></label>
+<label class="region">Region<select id="view"></select></label>
+<label class="projection">Projection<span class="inset"><span data-ico="cube"></span><select id="projection" aria-label="Projection"><option value="top">Top plan</option><option value="3d">3D view</option><option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option><option value="bottom">Bottom</option></select></span></label>
+<div class="display"><button class="icon bordered" id="settings" data-ico="sliders" aria-label="Display settings" title="Display settings" aria-controls="menu" aria-expanded="false"></button>
+<div class="popover" id="menu" hidden><h3>Map display</h3>
+<label><input type="checkbox" checked id="labels">Equipment and node labels</label>
+<label><input type="checkbox" id="diameters">Scale lines by internal diameter</label>
+<label><input type="checkbox" checked id="shells">Heater envelopes</label>
+<label><input type="checkbox" id="grid" checked>Distance grid</label></div></div>
+</div>
+<div id="status" aria-live="polite"></div>
+</div>
+<div id="cameraBar" role="group" aria-label="Map controls" hidden>
+  <div class="cameraModes" role="group" aria-label="Drag tool">
+    <button data-tool="rotate" aria-pressed="true" data-ico="orbit" title="Drag to rotate the network">Rotate</button>
+    <button data-tool="pan" aria-pressed="false" data-ico="pan" title="Drag to move the network">Pan</button>
+    <button data-tool="zoom" aria-pressed="false" data-ico="search" title="Drag up to zoom in or down to zoom out">Zoom</button>
+  </div>
+  <span id="cameraHint" aria-live="polite"></span>
+
+  <div class="cameraActions">
+    <button class="icon" id="cameraIn" aria-label="Zoom in" data-ico="add" title="Zoom in"></button>
+    <button class="icon" id="cameraOut" aria-label="Zoom out" data-ico="subtract" title="Zoom out"></button>
+    <button id="cameraFit" data-ico="fit" title="Fit the displayed area at the current angle">Fit</button>
+    <button id="cameraReset" data-ico="reset" title="Reset the angle and zoom in the displayed area">Reset</button>
+  </div>
+</div>
+</div>
+<div id="floatingInfo" role="tooltip" hidden></div>
+<div id="maps" class="both">
+<article id="panelS0" class="map" hidden>
+<div class="mTitle"><span class="mode max">S0</span><h3>Baseline</h3><button type="button" class="png" id="savemapS0" title="Save S0 as a PNG">PNG</button></div>
+<div class="mapPane" id="mapS0"></div>
+<div class="mapfoot"><div class="legend" id="legendS0"></div><button class="high" id="peakS0" title="Centre the maps on the highest value in S0"></button></div>
+</article>
+<article id="panelS1" class="map" hidden>
+<div class="mTitle"><span class="mode max">S1</span><h3>Relocated technical room</h3><button type="button" class="png" id="savemapS1" title="Save S1 as a PNG">PNG</button></div>
+<div class="mapPane" id="mapS1"></div>
+<div class="mapfoot"><div class="legend" id="legendS1"></div><button class="high" id="peakS1" title="Centre the maps on the highest value in S1"></button></div>
+</article>
+<article id="panelS2" class="map" hidden>
+<div class="mTitle"><span class="mode max">S2</span><h3>Heat traps</h3><button type="button" class="png" id="savemapS2" title="Save S2 as a PNG">PNG</button></div>
+<div class="mapPane" id="mapS2"></div>
+<div class="mapfoot"><div class="legend" id="legendS2"></div><button class="high" id="peakS2" title="Centre the maps on the highest value in S2"></button></div>
+</article>
+<article id="panelS3" class="map" hidden>
+<div class="mTitle"><span class="mode max">S3</span><h3>Rerouted cold main</h3><button type="button" class="png" id="savemapS3" title="Save S3 as a PNG">PNG</button></div>
+<div class="mapPane" id="mapS3"></div>
+<div class="mapfoot"><div class="legend" id="legendS3"></div><button class="high" id="peakS3" title="Centre the maps on the highest value in S3"></button></div>
+</article>
+<article id="panelS4X" class="map" hidden>
+<div class="mTitle"><span class="mode max">S4X</span><h3>Lower central TMV setpoint</h3><button type="button" class="png" id="savemapS4X" title="Save S4X as a PNG">PNG</button></div>
+<div class="mapPane" id="mapS4X"></div>
+<div class="mapfoot"><div class="legend" id="legendS4X"></div><button class="high" id="peakS4X" title="Centre the maps on the highest value in S4X"></button></div>
+</article>
+<article id="panelS5X" class="map" hidden>
+<div class="mTitle"><span class="mode max">S5X</span><h3>Lower heater setpoints</h3><button type="button" class="png" id="savemapS5X" title="Save S5X as a PNG">PNG</button></div>
+<div class="mapPane" id="mapS5X"></div>
+<div class="mapfoot"><div class="legend" id="legendS5X"></div><button class="high" id="peakS5X" title="Centre the maps on the highest value in S5X"></button></div>
+</article>
+<article id="panelS6X" class="map" hidden>
+<div class="mTitle"><span class="mode max">S6X</span><h3>Scheduled circulation</h3><button type="button" class="png" id="savemapS6X" title="Save S6X as a PNG">PNG</button></div>
+<div class="mapPane" id="mapS6X"></div>
+<div class="mapfoot"><div class="legend" id="legendS6X"></div><button class="high" id="peakS6X" title="Centre the maps on the highest value in S6X"></button></div>
+</article>
+<!--extra-start--><article id="panelS7X" class="map" hidden>
+<div class="mTitle"><span class="mode max">S7X</span><h3>Restored temperature setpoints</h3><button type="button" class="png" id="savemapS7X" title="Save S7X as a PNG">PNG</button></div>
+<div class="mapPane" id="mapS7X"></div>
+<div class="mapfoot"><div class="legend" id="legendS7X"></div><button class="high" id="peakS7X" title="Centre the maps on the highest value in S7X"></button></div>
+</article><!--extra-end-->
+
+</div>
+<div id="empty" hidden>Choose a scenario to display a map.</div>
+<details class="guide"><summary>Reading the Max maps</summary>
+<!--extra-start--><p>Each configuration follows the preceding one. The S6X results prompted a further test in S7X. With the circulation schedule unchanged, the three heater setpoints were raised from 60 to 70 °C and the central TMV setpoint from 59 to 66 °C. In both configurations, circulation was enabled from 06:00 to 18:00 on Thursday, Friday and Monday.</p>
+<p>For S7X, the initial water and pipe-wall temperatures were taken from its own bulk-water temperatures at 06:00 after one scheduled weekday. Water age and cumulative indicators started at zero.</p><!--extra-end-->
+<p>For each variable the scale is shared across configurations and stays fixed when the selection changes. Higher values are brighter for exposure, treatment potential, water age, heat exchange and insulation thickness. Temperature runs from blue through green to red. Network classification uses distinct colours for each category.</p>
+<p>Each map covers the same five days, from Thursday 06:00 to Tuesday 06:00. Individual links can reach their maxima at different times. Accumulated indicators show the final total. Hover over a pipe for its value. Select the peak below a map to centre all maps on that location. The S1 / S2 heat-trap view marks each cold-water maximum while retaining the colours for all links.</p>
+<p>Drag to pan in a plan view. Switch to 3D to rotate from the same angle. Hold Shift to pan, scroll to zoom or double-click to zoom in. Fit keeps the viewing angle. The technical-room detail clips the view at the room boundary. The plan origin is 2 m to the left of the first heater centre along X, at the second heater’s Y coordinate. The elevation is unchanged. The maps use full-link values even at the edge of this view. Reset in 3D returns to the default oblique view.</p>
+<p>Dedicated cold approaches to group TMVs belong to the hot-water distribution. The location filter selects where to look. It leaves the origin of each history unchanged. Grey marks unavailable values or links outside the selection.</p><p>TWPE and fixed-location TLRP accumulate over five days. TWBE follows water parcels. The two TWBE maps can select different peak histories at the same link. Hover over a link to see the TLRP carried by the parcel at the selected TWBE peak. Only fixed-location TLRP has its own map. This pairing alone does not establish the order of exposure and treatment. TWPE and fixed-location TLRP use modelled temperatures at the wetted inner surface. Each response is averaged over the contact area. Ideal heaters use their setpoints. TLRP describes thermal potential only. It does not measure disinfection or offset TWPE.</p><p>The 3D view uses the same scale on all axes. Tank shells show the modelled usable-water volume. Scaled line widths indicate relative internal diameter.</p></details>
+</section>
+<section id="comparison" class="card">
+<div class="cardTop"><h2>Scenario comparison</h2><span class="mutedP">Five-day assessment · Select any configurations above to highlight their columns.</span></div>
+<div class="scroll"><table id="results" aria-label="Five-day results for all scenarios"><thead><tr><th>Scenario</th><th>Ext. energy (kWh)</th><th>Heater input (kWh)</th><th>Pump work (Wh)</th><th>Radial gain (kWh)</th><th>Radial loss (kWh)</th><th>Gross radial exchange (kWh)</th><th>Length (m)</th><th>Peak CW (°C)</th><th>TWPE CW (eq h)</th><th>TWPE HW, screened (eq h)</th><th>TWPE HW, all links (eq h)</th><th>TWBE CW (eq h)</th><th>TWBE HW (eq h)</th></tr></thead><tbody>__SUMMARY_ROWS__</tbody></table></div>
+<p class="small">Screened hot-water TWPE uses the composite curve and a mean fixed-location TLRP below __DAILY_LIMIT__ log₁₀/day. The table retains this cut-off when the map filter changes. TWBE uses the distribution reference. Energy values are system totals. The radial maps give values per metre.</p>
+<details class="guide"><summary>Run checks and reported maxima</summary>__SUMMARY_NOTES__</details></section>
+<section id="tmvp" class="card" aria-label="TMV inlet profiles" data-route-version="2">
+  <div class="tphead">
+    <div><h2>TMV inlet profiles</h2><div class="tpsub" id="tp-sub">Five-day TWPE along the selected route</div></div>
+    <div class="tptools">
+      <label>Mixing valve<select id="tp-port"><option value="0">Central TMV</option><option value="1">Group 1</option><option value="2">Group 2</option><option value="3">Group 3</option><option value="4">Group 4</option><option value="5">Group 5</option><option value="6">Group 6</option></select></label>
+      <label>Route to inlet<select id="tp-side"><option value="C">Cold · Fresh supply</option><option value="R">Cold · Circulation return</option><option value="H">Hot · Return via heater 3</option></select></label>
+      <label>Distance<select id="tp-axis"></select></label>
+      <button id="tp-svg">Save figure · SVG</button><button id="tp-csv">Export links · CSV</button>
+    </div>
+  </div>
+  <div class="tpcontrols"><b>Compare</b><div class="tpbuttons" id="tp-choices"></div><span class="tphelp">Linked to the maps above</span></div>
+  <div class="tphelp" id="tp-error" hidden role="alert"></div>
+  <div id="tp-content">
+    <details id="tp-diagram"><summary>Three paths to the central TMV · The selected route is highlighted</summary>
+       <div class="tpscroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 245" font-family="Arial,sans-serif" role="img" aria-label="Two return paths share the pump. The fresh supply and one return path share the last metre leading to the cold inlet."><rect x="0" y="0" width="1140" height="245" rx="10" fill="#f7fafb"/><g class="rt-segment" data-paths="C"><path d="M42 54H744" fill="none" stroke="#116897" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(363 54) rotate(0)" d="M-8,-8 L8,0 L-8,8 Z" fill="#116897"/><circle cx="42" cy="54" r="7" fill="white" stroke="#116897" stroke-width="3"/><text x="32" y="31" text-anchor="start" font-size="17" font-weight="700" fill="#116897">Fresh-water take-off</text><text x="287" y="80" text-anchor="middle" font-size="15" font-weight="500" fill="#455e70">2.00 m in S0–S1   ·   2.96 m in S2–__LAST_CASE__</text></g><g class="rt-segment" data-paths="R"><path d="M420 190V131Q420 116 435 116H729Q744 116 744 101V54" fill="none" stroke="#6b4c94" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(580 116) rotate(0)" d="M-8,-8 L8,0 L-8,8 Z" fill="#6b4c94"/><path transform="translate(744 83) rotate(-90)" d="M-8,-8 L8,0 L-8,8 Z" fill="#6b4c94"/><text x="581" y="101" text-anchor="middle" font-size="16" font-weight="700" fill="#6b4c94">Return to cold inlet</text><text x="580" y="140" text-anchor="middle" font-size="15" font-weight="500" fill="#455e70">2.40 m</text></g><g class="rt-segment" data-paths="CR"><path d="M744 54H985" fill="none" stroke="#116897" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(953 54) rotate(0)" d="M-8,-8 L8,0 L-8,8 Z" fill="#116897"/><text x="744" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#19394d">Return junction</text><circle cx="744" cy="54" r="8" fill="white" stroke="#19394d" stroke-width="3"/><text x="862" y="79" text-anchor="middle" font-size="15" font-weight="500" fill="#455e70">1.00 m shared</text></g><g class="rt-segment" data-paths="RH"><path d="M42 190H420" fill="none" stroke="#007767" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(180 190) rotate(0)" d="M-8,-8 L8,0 L-8,8 Z" fill="#007767"/><path transform="translate(354 190) rotate(0)" d="M-8,-8 L8,0 L-8,8 Z" fill="#007767"/><circle cx="42" cy="190" r="7" fill="white" stroke="#007767" stroke-width="3"/><text x="32" y="166" text-anchor="start" font-size="17" font-weight="700" fill="#007767">Hall bend</text><text x="265" y="151" text-anchor="middle" font-size="16" font-weight="700" fill="#007767">Pump</text><circle cx="265" cy="190" r="18" fill="white" stroke="#007767" stroke-width="3"/><path fill="#007767" d="M257,179L277,190L257,201Z"/><text x="227" y="230" text-anchor="middle" font-size="15" font-weight="500" fill="#455e70">9.50 m shared from hall to split</text></g><g class="rt-segment" data-paths="H"><path d="M420 190H985" fill="none" stroke="#b75218" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(593 190) rotate(0)" d="M-8,-8 L8,0 L-8,8 Z" fill="#b75218"/><path transform="translate(953 190) rotate(0)" d="M-8,-8 L8,0 L-8,8 Z" fill="#b75218"/><text x="534" y="174" text-anchor="middle" font-size="15" font-weight="700" fill="#b75218">To heater</text><text x="538" y="217" text-anchor="middle" font-size="15" font-weight="500" fill="#455e70">2.555 m</text><text x="894" y="217" text-anchor="middle" font-size="15" font-weight="500" fill="#455e70">2.47 m</text><rect x="652" y="164" width="164" height="52" rx="12" fill="#fff1de" stroke="#bc5b17" stroke-width="1.5"/><text x="734" y="186" text-anchor="middle" font-size="17" font-weight="700" fill="#b75218">Heater 3</text><text x="734" y="206" text-anchor="middle" font-size="14" font-weight="500" fill="#455e70">2.115 m modelled</text></g><g class="rt-segment" data-paths="RH"><circle cx="420" cy="190" r="8" fill="white" stroke="#19394d" stroke-width="3"/><text x="401" y="163" text-anchor="end" font-size="16" font-weight="700" fill="#19394d">Split</text></g><rect x="988" y="29" width="128" height="186" rx="12" fill="#16384b"/><circle cx="988" cy="54" r="7" fill="white" stroke="#116897" stroke-width="3"/><circle cx="988" cy="190" r="7" fill="white" stroke="#b75218" stroke-width="3"/><text x="1052" y="60" text-anchor="middle" font-size="16" font-weight="600" fill="#bce8ff">Cold inlet</text><text x="1052" y="115" text-anchor="middle" font-size="19" font-weight="700" fill="white">Central</text><text x="1052" y="139" text-anchor="middle" font-size="19" font-weight="700" fill="white">TMV</text><text x="1052" y="196" text-anchor="middle" font-size="16" font-weight="600" fill="#ffdab8">Hot inlet</text></svg></div>
+    </details>
+    <div id="tp-summary" aria-live="polite"></div>
+    <div id="tp-branches" class="tphelp" style="margin-top:9px" hidden></div>
+    <div class="tpscroll"><div id="tp-line"></div></div>
+    <div class="tpnav" id="tp-nav">
+      <span class="tphelp" id="tp-hint"></span>
+      <div class="tpbuttons" id="tp-buttons"></div>
+    </div>
+    <div id="tp-cards"></div>
+    <div class="tpscroll"><div id="tp-bars"></div></div>
+    <div class="tphelp" id="tp-note"></div>
+    <details><summary>Route definitions and interpretation</summary>
+      <p><b>Central TMV.</b> The fresh supply and one return branch meet at the return junction and share the last metre to the cold inlet. Both return paths start at the hall bend (R0003), cross the technical-room boundary and pass through the pump. The pump is a position on the axis and has no pipe length or TWPE assigned to it. At R0005, the flow divides between the cold-inlet junction and the return connection on heater 3.</p>
+      <p>The hot route follows the return connection into heater 3, through its upper section and out to the hot inlet. The shaded band spans the modelled heater links on this path. Distance inside the heater follows the model geometry. The steps describe conditions at fixed locations over five days. They do not track one parcel of water or its temperature through time.</p>
+      <p><b>Group TMVs.</b> Cold routes to group TMVs cover the full path from the cold main. The dashed lines mark take-offs to washbasin taps (B) and toilets (T). The last take-off separates the shared section from the dedicated feed assigned to hot-water distribution. Hot routes to group TMVs start at the take-off from the active circulation path and include any non-circulating main beyond it.</p>
+      <p>Every step is a physical model link. Distances follow the pipe centreline towards the inlet. Percentages give relative distance from the selected route start, which can change with the configuration. Both position columns locate the midpoint of the link with the highest TWPE. They always measure from the start of the route, even when the upper plot uses a different reference. Tied maxima share the maximum value. A flat profile has no unique peak position.</p>
+      <p>These plots show all TWPE values on the selected path independently of the map variable and location filter. Mean daily fixed-location TLRP is the corresponding link total divided by five days. The screen below 4 log₁₀/day applies only to the hot-water distribution indicator. The values describe modelled thermal conditions and treatment potential. The indicator screen is not a microbiological safety limit.</p>
+    </details>
+  </div>
+</section>
+<footer id="batch">__RUN_STATUS__</footer></main>
+<script>
+// Follow a wrapped navigation bar when the window, fonts or zoom change.
+{
+  const nav = document.getElementById('assessmentNav');
+  const main = document.querySelector('main');
+  function syncNavHeight(){
+    main.style.setProperty('--nav-height', Math.ceil(nav.getBoundingClientRect().height) + 'px');
+  }
+  const tabs=[...nav.querySelectorAll('a[href^="#"]')];
+  let pending=false;
+  function updateNav(){
+    pending=false;
+    const line=nav.getBoundingClientRect().bottom+30;
+    const selected=tabs.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=line).at(-1)||tabs[0];
+    for(const a of tabs)if(a===selected)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+  }
+  function scrollNav(){if(!pending){pending=true;requestAnimationFrame(updateNav)}}
+  syncNavHeight();scrollNav();
+  addEventListener('scroll',scrollNav,{passive:true});addEventListener('resize',scrollNav);
+  if(typeof ResizeObserver==='function')new ResizeObserver(scrollNav).observe(main);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(syncNavHeight).observe(nav);
+  else window.addEventListener('resize', syncNavHeight);
+}
+const DATA=__MAP_DATA__;
+
+const isTWPE = key => key === 'wall' || key.startsWith('wallHot');
+const assessmentDays = DATA.duration_s / 86400;
+const dailyTLRP = link => Number.isFinite(link.values.fixedTreatment)
+  ? link.values.fixedTreatment / assessmentDays : null;
+const twpeScreens = [
+  {key: 'wallHot08', label: 'TWPE · hot distribution, mean TLRP below 0.8 log₁₀/day', limit: 0.8},
+  {key: 'wallHot4', label: 'TWPE · hot distribution, mean TLRP below __DAILY_LABEL__ log₁₀/day', limit: __DAILY_VALUE__},
+  {key: 'wallHot12', label: 'TWPE · hot distribution, mean TLRP below 12 log₁₀/day', limit: 12},
+  {key: 'wallHotAll', label: 'TWPE · hot distribution, all links', limit: null}
+];
+const baseWall = DATA.metrics.wall;
+const newMetrics = Object.fromEntries(twpeScreens.map(({key,label}) => [key, {...baseWall,label}]));
+DATA.metrics = Object.fromEntries(Object.entries(DATA.metrics)
+  .flatMap(([key,value]) => key === 'wall' ? [[key,value], ...Object.entries(newMetrics)] : [[key,value]]));
+Object.values(DATA.cases).forEach(({links}) => {
+  links.forEach(link => {
+    const dailyRate = dailyTLRP(link);
+    const wall = link.values.wall;
+    twpeScreens.forEach(({key,limit}) => {
+      const eligible = link.domain === 'hot_water_distribution' && Number.isFinite(wall) &&
+        (limit === null || Number.isFinite(dailyRate) && dailyRate < limit);
+      link.values[key] = eligible ? wall : null;
+      link.times[key] = eligible ? link.times.wall : null;
+    });
+  });
+});
+const ALL_CASES=Object.keys(DATA.cases),CASES=['S0','S1'];
+const docEl=id=>document.getElementById(id);
+const metric=docEl('metric'),scope=docEl('scope'),view=docEl('view'),projection=docEl('projection');
+const runHours=DATA.duration_s/3600;
+const isExposure=k=>isTWPE(k)||k==='bulkD'||k==='bulkSrc';
+const unit=k=>isExposure(k)?'eq. h':(DATA.metrics[k].unit||'').replace('log10','log₁₀');
+const nameOf=k=>DATA.metrics[k].label.replace('gross radial exchange','gross radial heat exchange').replace(/ · Q_.+$/,'').replace('Fixed-link','Fixed-location');
+const layerGroups=new Map();
+for(const k of Object.keys(DATA.metrics)){
+ const name=isExposure(k)?'Thermal exposure':k==='fixedTreatment'?'Treatment potential':
+   k.startsWith('heatCum')?'Cumulative heat exchange':k.startsWith('heatPeak')?'Peak heat rates':
+   k==='domain'||k==='insulation'?'Design':'Temperature and water age';
+ if(!layerGroups.has(name)){
+   const g=document.createElement('optgroup');g.label=name;
+   layerGroups.set(name,g);metric.append(g)
+ }
+ layerGroups.get(name).append(new Option(nameOf(k)+(unit(k)?' ('+unit(k)+')':''),k))
+}
+Object.entries(DATA.views).forEach(([k,v])=>view.add(new Option(v.label,k)));
+function esc(x){return String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\"','&quot;').replaceAll("'",'&#39;')}
+function fmt(x){return x==null?'not available':Number(x).toFixed(3)}
+function clock(t){if(t===null)return 'not recorded';if(DATA.start_clock_s==null)return 't = '+Number(t).toFixed(3)+' s';const s=Math.round(t)+DATA.start_clock_s,pad=x=>String(x).padStart(2,'0');return DATA.day_names[Math.floor(s/86400)%7]+' '+pad(Math.floor(s/3600)%24)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
+function timeText(l,key){
+if(key.startsWith('heat')){
+ if(l.values[key]==null)return 'No radial result for this link';
+ if(l.values[key]===0)return 'No exchange for this metric';
+ const t=clock(l.times[key]);
+ return t+(key.startsWith('heatCum')?' · last interval contributing to the cumulative total':' · first peak interval end');
+}
+if(isTWPE(key))return clock(DATA.duration_s)+' · assessment total';if(key==='domain')return 'Functional classification of the model link';if(key==='insulation')return 'Static input insulation thickness';if(key==='fixedTreatment')return clock(l.times[key])+' · first attainment of final cumulative maximum';return key==='wall'||key==='fixedTreatment'?clock(DATA.duration_s)+' · final cumulative maximum; first attainment not recorded':clock(l.times[key])+' · t = '+l.times[key]+' s'}
+function applies(l){const s=scope.value;return s==='all'||s==='local_tmv_only'&&l.local_tmv_only===true||s==='distribution'&&['cold_water_distribution','hot_water_distribution'].includes(l.domain)||l.domain===s}
+function active(c){return displayCase(c).links.filter(l=>applies(l)&&Number.isFinite(l.values[metric.value]))}
+function fmtMetric(x,key){return key.startsWith('heat')&&x!==null&&x>0&&x<.001?x.toExponential(2):fmt(x)}
+function text(l,key){const v=l.values[key];let t='<b>'+esc(l.id)+'</b><br>'+nameOf(key)+' · <b>'+(DATA.metrics[key].categorical?DATA.metrics[key].categories[v].label:fmtMetric(v,key))+' '+unit(key)+(isExposure(key)?' · '+esc(exposureShare(v,DATA.duration_s)):'')+'</b><br>'+timeText(l,key)+'<br>'+esc(l.domain.replaceAll('_',' '))+(l.local_tmv_only?'<br>Cold approach to a group TMV':'')+'<br>'+esc(l.route.replaceAll('_',' '))+(l.group?' · group '+l.group:'')+'<br>Internal diameter: '+l.diameter_mm.toFixed(1)+' mm · length '+l.length_m.toFixed(3)+' m<br>Insulation: '+(l.insulation_mm==null?'not available':l.insulation_mm===0?'None':fmt(l.insulation_mm)+' mm');
+
+
+if(l.functional_note)t+='<br><i>'+esc(l.functional_note)+'</i>';
+if(l.coincident_peer)t+='<br><i>Shares '+fmt(l.coincident_length_m)+' m of model coordinates with '+esc(l.coincident_peer)+' ('+esc(l.coincident_peer_domain.replaceAll('_',' '))+'). Change the location filter to distinguish these links.</i>';
+if(isTWPE(key))t+='<br>Fixed-location TLRP: '+fmt(l.values.fixedTreatment)+' log₁₀ potential';
+if(isTWPE(key))t+='<br>Mean fixed-location TLRP: '+fmt(dailyTLRP(l))+' log₁₀/day';
+if(key==='bulkD'||key==='bulkSrc'){
+ const fromD=key==='bulkD';
+ const dist=l.values[fromD?'lrD':'lrSrc'],full=l.values[fromD?'lrFullD':'lrFullSrc'];
+ const other=full==null||dist==null?null:full-dist;
+ const low=l.paired_minimum_at_peak?.[key],alt=l.paired_at_peak?.[key]?.alternative_s;
+ t+='<div class="pairedTreatment"><strong>Paired TLRP at this TWBE peak (log₁₀)</strong>'+
+    '<div>In distribution <b>'+fmt(dist)+'</b></div>'+
+    '<div>Outside distribution <b>'+fmt(other)+'</b></div>'+
+    '<div>Full path <b>'+fmt(full)+'</b></div></div>';
+ if(alt!=null)t+=(fromD?'Source':'Distribution')+'-referenced TWBE for the same history · '+fmt(alt/3600)+' eq. h<br>';
+ t+='Lower bound at this link and time · '+(low==null?'unavailable':fmt(low/3600)+' eq. h');
+}
+return t}
+const tlrpScale=document.getElementById('tlrpScale');
+const isTLRP=key=>key==='fixedTreatment';
+__MAP_VIEW__
+__MAP_COLOURS__
+const finite=Number.isFinite;
+function percentOfTime(hours,seconds){
+ return seconds>0&&finite(hours)?hours*3600/seconds*100:NaN
+}
+function exposureShare(hours,seconds){
+ const pc=percentOfTime(hours,seconds);
+ if(!finite(pc))return '—';
+ if(pc>0&&pc<.005)return '<0.01%';
+ if(pc>99.995&&pc<100-1.e-9)return '>99.99%';
+ return Number(pc.toFixed(2)).toString()+'%'
+}
+
+function colourRange(key){
+ const [a,b]=DATA.metrics[key].range;
+ if(isTWPE(key))return [0,runHours];
+ if(key==='temperature')return mapColours.temperatures(a,b);
+ if(isTLRP(key)&&tlrpScale.value!=='full')return [0,Number(tlrpScale.value)];
+ return [0,b>0?b:1]
+}
+function scaleLabel(v){return Number(v.toPrecision(4)).toLocaleString('en-GB',{maximumSignificantDigits:4})}
+function valueLabel(v,k){
+ const measure=fmtMetric(v,k)+' '+unit(k);
+ return measure+(isExposure(k)?' · '+exposureShare(v,DATA.duration_s):'')
+}
+
+const roomBounds={x:[-.55,8.24],y:[-.82,3.12],z:[0,2.44]};
+const roomOnly=()=>view.value==='room';
+view.add(new Option('Technical room only','room'));
+function clippedSegment([p,q]){
+ let a=0,b=1;
+ for(const [j,k] of ['x','y','z'].entries()){
+  const [lo,hi]=roomBounds[k],v=q[j]-p[j];
+  if(Math.abs(v)<1.e-10){if(p[j]<lo||p[j]>hi)return null;continue}
+  const s=(lo-p[j])/v,t=(hi-p[j])/v;
+  a=Math.max(a,Math.min(s,t));b=Math.min(b,Math.max(s,t));
+  if(b-a<1.e-9)return null
+ }
+ return [a,b].map(t=>p.map((x,i)=>x+(q[i]-x)*t))
+}
+function roomModel(info){
+ const x0=info.tanks[0].x-2,y0=-7.5;
+ const local=([x,y,z])=>[x-x0,y-y0,z];
+ const inside=p=>['x','y','z'].every((k,j)=>p[j]>=roomBounds[k][0]&&p[j]<=roomBounds[k][1]);
+ const positioned=o=>({...o,x:o.x-x0,y:o.y-y0});
+ return {...info,links:info.links.map(l=>({...l,points:clippedSegment(l.points.map(local))})).filter(l=>l.points),
+   tanks:info.tanks.map(positioned),nodes:info.nodes.map(positioned).filter(n=>inside([n.x,n.y,n.z])),
+   pumps:info.pumps.map(p=>({...p,point:local(p.point)})).filter(p=>inside(p.point))}
+}
+const rooms=Object.fromEntries(ALL_CASES.map(c=>[c,roomModel(DATA.cases[c])]));
+function displayCase(c){return roomOnly()?rooms[c]:DATA.cases[c]}
+
+function sceneFor(c){
+ const key=metric.value,m=DATA.metrics[key],info=displayCase(c);
+ const [lo,hi]=colourRange(key),ramp=mapColours.get(key);
+ const ls=active(c),inScope=new Set(ls),cat=m.categorical;
+ // Keep all the technical-room colours, but identify the cold-water peak discussed
+ // in the heat-trap comparison. Use the selected scope for every other view.
+ const heatTraps=docEl('fig8').getAttribute('aria-pressed')==='true';
+ const candidates=heatTraps?ls.filter(l=>l.domain==='cold_water_distribution'):ls;
+ const peakTitle=heatTraps?'Cold-water maximum':'Highest in scope';
+ const best=!cat&&candidates.length?candidates.reduce((a,b)=>a.values[key]>=b.values[key]?a:b):null;
+ const title=c+(roomOnly()?' · Technical room':'')+' · '+nameOf(key)+(unit(key)?' ('+unit(key)+')':'');
+ const items=info.links.map(l=>{
+  const on=inScope.has(l),v=l.values[key],swatch=on&&!cat?ramp.at((v-lo)/(hi-lo||1)):null;
+  return {name:l.id,token:l.id,points:l.points,level:on?1:0,hoverable:on,
+   color:on?(cat?m.categories[v].color:swatch.colour):'#d5e0e7',bright:swatch?.bright,
+   diameter:docEl('diameters').checked&&l.kind!=='heater'?l.diameter_mm:0,
+   tip:()=>'<div class="tipFine">'+c+'</div>'+text(l,key)}
+ });
+ const legend=docEl('legend'+c),high=docEl('peak'+c);
+ const capped=isTLRP(key)&&tlrpScale.value!=='full';
+ const end=(capped?'≥ ':'')+scaleLabel(hi)+' '+unit(key);
+ legend.innerHTML=cat?m.categories.map((t,i)=>ls.some(l=>l.values[key]===i)?'<span class="cat"><i style="background:'+t.color+'"></i>'+esc(t.label)+'</span>':'').join(''):
+   '<span>'+scaleLabel(lo)+'</span><div class="colorline" style="background:'+ramp.css+'"></div><span>'+esc(end)+'</span>';
+ legend.title=isExposure(key)?'Equivalent hours. Percentages use the whole assessment.':nameOf(key);
+ high.title=heatTraps?'Centre both maps on this cold-water link':'Centre the maps on the highest value in scope';
+ high.hidden=!!cat&&ls.length>0;high.disabled=!best;
+ high.innerHTML=best?peakTitle+' <strong>'+esc(best.id)+' · '+esc(valueLabel(best.values[key],key))+'</strong>':'No values in scope';
+ high.onclick=best?()=>{networkView.focusPipe(best.points)}:null;
+ const location=[scope.selectedOptions[0].textContent,view.selectedOptions[0].textContent].join(' · ');
+ const footer=location+(best?'    |    '+peakTitle+' · '+best.id+' · '+valueLabel(best.values[key],key):cat?'':' · No values in scope');
+ const keyForPNG=cat?{entries:m.categories.filter((cat,i)=>ls.some(l=>l.values[key]===i)).map(t=>[t.color,t.label])}:
+   {stops:ramp.stops,limits:[scaleLabel(lo),scaleLabel((lo+hi)/2),end]};
+ return {id:'map'+c,model:info,items,title,callout:heatTraps&&best?best.id:null,file:c+'_'+key+'_map',footer,keyForPNG}
+}
+function noteFor(key){
+ if(key.startsWith('wallHot')){
+  const {limit}=twpeScreens.find(s=>s.key===key);
+  return limit===null?'All hot-water distribution links, including those above the screening cut-off.':
+   'Hot-water distribution links with a mean fixed-location TLRP below '+limit+' log₁₀/day. Grey links fall outside the screen or location filter.'
+ }
+ if(key==='wall')return 'Cumulative TWPE at the wetted inner surface over the full assessment.';
+ if(key==='fixedTreatment')return 'Fixed-location TLRP uses modelled temperatures at the wetted inner surface.';
+ if(key==='bulkD'||key==='bulkSrc')return 'Hover over a link to see the TLRP accumulated by the water parcel at its peak '+(key==='bulkD'?'distribution':'source')+'-referenced TWBE.';
+ if(key==='temperature')return 'Maximum bulk-water temperature in each link. Peak times can differ between links.';
+ if(key==='domain')return 'Classification follows the function of each link in the network.';
+ if(key==='insulation')return 'Modelled insulation thickness. Grey links have no applicable value or fall outside the filter.';
+ if(key.startsWith('heatCum'))return 'Five-day total per metre. Gross radial heat exchange adds gain and loss. Hover for the last contributing interval.';
+ if(key.startsWith('heatPeak'))return 'Highest one-second mean rate per metre. Hover for the end of the first interval at the peak.';
+ return 'Maximum link-mean water age. Heating does not reset the age of a water parcel.'
+}
+function render(){
+ window.mapReady=false;
+ const key=metric.value;
+ docEl('tlrpScaleControl').hidden=!isTLRP(key);
+ const selectedPair=CASES.join('/');
+ for(const btn of document.querySelectorAll('[data-preset]'))btn.setAttribute('aria-pressed',String(groups[btn.dataset.preset].join('/')===selectedPair));
+ docEl('fig8').setAttribute('aria-pressed',String(selectedPair==='S1/S2'&&roomOnly()&&key==='wall'&&scope.value==='all'));
+ const context=docEl('fig8').getAttribute('aria-pressed')==='true'?'Select the cold-water maximum below each map to locate the link. All model links remain coloured. ':
+   selectedPair==='S6X/S7X'?'S6X → S7X · Heater setpoints rise from 60 to 70 °C and the central TMV setpoint from 59 to 66 °C. The circulation schedule is unchanged. ':
+   selectedPair==='S3/S7X'?'S3 and S7X · Both use 70 °C heater setpoints and a 66 °C central TMV setpoint. Circulation is continuous in S3 and scheduled in S7X. ':'';
+ docEl('status').textContent=context+noteFor(key)+(isTLRP(key)&&tlrpScale.value!=='full'?' The colour limit only affects the display.':'');
+ docEl('maps').classList.toggle('both',CASES.length>1);
+ docEl('empty').hidden=CASES.length!==0;
+ docEl('selectionNote').textContent=CASES.length+' of '+ALL_CASES.length+' shown';
+ if(roomOnly())docEl('status').textContent+=' Technical room only. The grid uses local coordinates. Choose Whole network to restore all links.';
+ networkView.update(CASES.map(sceneFor),roomOnly()?roomBounds:DATA.views.full)
+}
+const comparisonLabels=[
+ ['External energy input','kWh'],['Heater input','kWh'],['Net pump work','Wh'],
+ ['Radial heat gain','kWh'],['Radial heat loss','kWh'],['Gross radial heat exchange','kWh'],
+ ['Total distribution length','m'],['Maximum cold-water temperature','°C'],
+ ['TWPE · cold','eq. h'],['TWPE · screened hot','eq. h'],['TWPE · all hot','eq. h'],
+ ['TWBE · cold','eq. h'],['TWBE · hot','eq. h']
+];
+function arrangeTable(){
+ const table=docEl('results');
+ const rows=Array.from(table.tBodies[0].rows,r=>Array.from(r.cells,x=>x.textContent));
+ if(rows.length!==ALL_CASES.length||rows.some((r,i)=>r[0]!==ALL_CASES[i]||r.length!==comparisonLabels.length+1))return;
+ if(DATA.volumes){
+  comparisonLabels.push(['Fresh water to heaters','m³'],['Fresh water bypassing heaters','m³'],['Combined fresh water','m³']);
+  rows.forEach((r,i)=>r.push(...DATA.volumes[i].map(n=>n.toFixed(3))));
+  const text=document.createElement('p');text.className='small volumeNote';
+  text.textContent='Net fresh-water volumes are estimated from one-second flows at the first heater inlet and the bypass upstream of the return junction. The combined volume excludes recirculation. Totals use unrounded values.';
+  table.closest('section').querySelector('p.small').after(text);
+ }
+ table.innerHTML='<thead><tr><th scope="col">Parameter</th><th scope="col">Unit</th>'+ALL_CASES.map(c=>'<th scope="col" data-col="'+c+'">'+c+'</th>').join('')+
+ '</tr></thead><tbody>'+comparisonLabels.map(([name,u],i)=>'<tr'+([3,6,8,11,13].includes(i)?' class="groupStart"':'')+'><th scope="row">'+name+'</th><td>'+u+'</td>'+
+ rows.map(r=>'<td data-col="'+r[0]+'">'+esc(r[i+1])+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+arrangeTable();
+const caseControls=docEl('caseControls');
+const groups={main:ALL_CASES.slice(0,7),all:ALL_CASES,setpoints:['S6X','S7X'],schedule:['S3','S7X'],none:[],design:ALL_CASES.slice(0,4),late:ALL_CASES.slice(3)};
+function selectCases(ids){
+ const wanted=new Set(ids);
+ CASES.splice(0,CASES.length,...ALL_CASES.filter(c=>wanted.has(c)));
+ for(const c of ALL_CASES)docEl('panel'+c).hidden=!wanted.has(c);
+ for(const box of caseControls.querySelectorAll('input'))box.checked=wanted.has(box.value);
+ for(const el of document.querySelectorAll('[data-col]'))el.classList.toggle('chosen',wanted.has(el.dataset.col));
+ render();
+ document.dispatchEvent(new Event('tmv-profile-selection'))
+}
+for(const c of ALL_CASES){
+ const label=document.createElement('label'),box=document.createElement('input');
+ box.type='checkbox';box.value=c;label.title=docEl('panel'+c).querySelector('h3').textContent;
+ const name=document.createElement('b');name.textContent=c;
+ label.append(box,name);caseControls.appendChild(label);
+ box.onchange=()=>selectCases([...caseControls.querySelectorAll('input:checked')].map(b=>b.value))
+}
+for(const btn of document.querySelectorAll('[data-preset]'))btn.onclick=()=>{
+ 
+ selectCases(groups[btn.dataset.preset])
+};
+view.onchange=()=>{
+ render();networkView.focusBox(roomOnly()?roomBounds:DATA.views[view.value])
+};
+for(const input of [metric,scope,tlrpScale,docEl('diameters'),docEl('shells'),docEl('labels')])input.onchange=render;
+docEl('fig8').onclick=()=>{
+ metric.value='wall';scope.value='all';view.value='room';
+ docEl('diameters').checked=false;docEl('shells').checked=true;docEl('labels').checked=true;
+ selectCases(['S1','S2']);
+ networkView.roomView()
+};
+metric.value='wallHot4';
+selectCases([...CASES]);
+</script>
+<script>
+// Compare physical inlet routes independently of the current map metric or screen.
+(() => {
+ 'use strict';
+ const elem = id => document.getElementById('tp-' + id);
+ const f = (x,d=2) => x.toFixed(d).replace('-', '−');
+ const signed = (v,d=2) => (v>0?'+':'') + f(v,d);
+ const escape = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+ const ports=elem('port'), side=elem('side'), axis=elem('axis');
+ const palette=['#14658d','#ba4a16','#178075','#7250a8','#9e3962','#927000','#364963','#06758b'];
+ const patterns=['8 4','','3 3','13 4 3 4','2 5','12 6','5 4 1 4','15 3 2 3'];
+ const width=1140, x0=62,x1=1104,y0=47,y1=272, graphH=336, barH=466;
+ const tx=(x,y,v,a='middle',size=14,col='#425e72',weight=400)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" font-size="'+size+'" fill="'+col+'" font-weight="'+weight+'">'+escape(v)+'</text>';
+ const ln=(x,y,u,v,col='#dbe5ea',w=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+col+'" stroke-width="'+w+'" stroke-dasharray="'+(dash||'none')+'"/>';
+ const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+ const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#fff" stroke-width="1.6"/>';
+ const svg=(h,items,title,more='')=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+h+'" viewBox="0 0 '+width+' '+h+'" font-family="Arial, sans-serif" role="img" aria-label="'+escape(title)+'" '+more+'>'+rect(0,0,width,h,'#fff')+items+'</svg>';
+ function shade(v){
+   const stops=[[240,245,247],[203,228,230],[141,201,199],[47,156,156],[14,100,110],[9,46,73]];
+   const t=Math.min(4.999999,Math.max(0,v/24)),i=Math.floor(t);
+   return 'rgb('+stops[i].map((c,k)=>Math.round(c+(stops[i+1][k]-c)*(t-i))).join(',')+')';
+ }
+ function requirePart(condition,message){if(!condition)throw Error(message)}
+ function ordered(ls,end,s){
+   const out=new Map(ls.map(l=>[l.a,l])),dest=new Set(ls.map(l=>l.b));
+   const start=ls.filter(l=>!dest.has(l.a));
+   requirePart(ls.length&&start.length===1&&out.size===ls.length,s+' has an ambiguous route.');
+   const seq=[];let cur=start[0];
+   while(cur&&seq.length<ls.length){seq.push(cur);if(cur.b===end)break;cur=out.get(cur.b)}
+   requirePart(seq.length===ls.length&&seq.at(-1).b===end,s+' has a disconnected inlet.');
+   return seq;
+ }
+ // Trace the off-route cold branches to actual washbasin and toilet inlets.
+ // One tee can serve several demand points, and one route can have several tees.
+ function connections(s,all,arr,mark){
+   const out=new Map();
+   for(const l of all){
+     if(!out.has(l.a))out.set(l.a,[]);
+     out.get(l.a).push(l);
+   }
+   const taps=[];
+   for(const l of arr.slice(1)){
+     const sides=out.get(l.a).filter(o=>o.id!==l.id);
+     if(!sides.length)continue;
+     const todo=sides.map(o=>o.b),seen=new Set(),targets=new Set();
+     while(todo.length){
+       const n=todo.pop();
+       requirePart(!seen.has(n),s+' ambiguous branch at '+l.a+'.');
+       seen.add(n);
+       const sink=n.match(/^(?:CIN_TMV_)?(B\d+|T\d+)$/);
+       if(sink){targets.add(sink[1]);continue}
+       const children=out.get(n);
+       requirePart(children?.length,s+' unknown demand point downstream of '+l.a+'.');
+       for(const o of children)todo.push(o.b);
+     }
+     const ids=Array.from(targets).sort((a,b)=>a[0]===b[0]?Number(a.slice(1))-Number(b.slice(1)):a[0]==='B'?-1:1);
+     taps.push({x:l.start,node:l.a,label:ids.join(', '),last:l.start===mark});
+   }
+   requirePart(taps.length&&taps.at(-1).last,s+' final take-off differs from the dedicated supply boundary.');
+   return taps;
+ }
+ // The two return paths start at the same bend in the hall. The pump is a
+ // zero-length device between two nodes, so it contributes no step to TWPE.
+ function returnRoute(s,all,hot,end){
+   const take=node=>{
+     const ls=all.filter(l=>l.a===node);
+     requirePart(ls.length===1,s+' expected one link from '+node+'.');
+     return ls[0];
+   };
+   const chain=[],seen=new Set();
+   let node='R0003';
+   while(node!=='P_CIRC_IN'){
+     requirePart(!seen.has(node),s+' repeated return node '+node+'.');
+     seen.add(node);
+     const l=take(node);chain.push(l);node=l.b;
+   }
+   const discharge=take('P_CIRC_OUT');
+   requirePart(seen.has('R_TECH_BOUNDARY')&&discharge.b==='R0005',s+' missing room boundary or return split.');
+   chain.push(discharge);
+   const allowed=hot?
+      ['RETURN_HORIZONTAL','RETURN_RISER','RETURN_0p13','RETURN_EXTERNAL_0p1',
+       'HWH_3__return','HWH_3__body_upper','HWH_3__outlet','HWH3_outlet_external_0p1','LAST_HOT_X','LAST_HOT_Y','LAST_HOT_TO_TMV']:
+      ['return_to_central_cold','central_cold_approach'];
+   const downstream=ordered(all.filter(l=>allowed.includes(l.route)),end,s);
+   requirePart(downstream[0].a===discharge.b,s+' return branch starts away from the split.');
+   if(hot)requirePart(downstream.map(l=>l.route).join('|')===allowed.join('|'),s+' heater path is incomplete.');
+   else requirePart(downstream.some(l=>l.a==='C_CENTRAL_JOIN'),s+' missing junction with the fresh supply.');
+   return chain.concat(downstream);
+ }
+ function returnMarks(s,arr,hot){
+   function position(v,entry){
+     const l=arr.find(v);
+     requirePart(l,s+' missing '+entry+'.');
+     return l.start;
+   }
+   const room=position(l=>l.a==='R_TECH_BOUNDARY','room boundary');
+   const pump=position(l=>l.a==='P_CIRC_OUT','pump');
+   const split=position(l=>l.a==='R0005','return split');
+   const branch=position(l=>hot?l.part==='HWH_3__return':l.a==='C_CENTRAL_JOIN','branch reference');
+   const release=hot?position(l=>l.part==='HWH3_outlet_external_0p1','heater outlet'):null;
+   return {room,pump,split,branch,release,hot};
+ }
+ const isReturn=()=>ports.value==='0'&&side.value!=='C';
+ function chooseRoute(){
+   const central=ports.value==='0',prev=side.value;
+   side.innerHTML=central?'<option value="C">Cold · Fresh supply</option><option value="R">Cold · Circulation return</option><option value="H">Hot · Return via heater 3</option>':'<option value="C">Cold inlet</option><option value="H">Hot inlet</option>';
+   side.value=prev==='H'?'H':central&&prev==='R'?'R':'C';
+ }
+ function trace(s,g,cold,ret){
+   const all=DATA.cases[s].links;
+   const end=(cold?'CIN_':'HIN_')+(g?'TMV_LOCAL_'+g:'TMV_CENTRAL');
+   let seq=[],landmark='';
+   if(ret){
+     seq=returnRoute(s,all,!cold,end);
+     landmark=cold?'C_CENTRAL_JOIN':seq.find(l=>l.route==='HWH_3__return').a;
+   }else if(!g){
+     seq=ordered(all.filter(l=>['central_fresh_cold','central_cold_approach'].includes(l.route)),end,s);
+     landmark='C_CENTRAL_JOIN';
+   }else if(cold){
+     const stem='group_'+g+'_cold_';
+     seq=ordered(all.filter(l=>l.route===stem+'feed'||l.route===stem+'approach'),end,s);
+     const first=seq.find(l=>l.domain==='hot_water_distribution');
+     requirePart(first&&seq[0].domain==='cold_water_distribution',s+' cold-main connection is incomplete.');
+     landmark=first.a;
+     const dedicated=DATA.cases[s].terminal_cold_feeds?.[end];
+     if(dedicated)requirePart(dedicated.tee===landmark&&dedicated.links.join('|')===seq.slice(seq.indexOf(first)).map(l=>l.id).join('|'),s+' dedicated cold feed differs from the map.');
+   }else{
+     // Follow the physical pipe chain back to the tee. A route label alone misses
+     // the non-circulating part of the main in Groups 1 and 6.
+     const up=new Map(),down=new Map();
+     for(const l of all){
+       if(!up.has(l.b))up.set(l.b,[]);
+       if(!down.has(l.a))down.set(l.a,[]);
+       up.get(l.b).push(l);down.get(l.a).push(l);
+     }
+     let node=end;const seen=new Set();
+     while(true){
+       const prev=up.get(node)||[];
+       requirePart(!seen.has(node)&&prev.length===1,s+' hot inlet path is ambiguous at '+node+'.');
+       seen.add(node);const l=prev[0];
+       requirePart(l.domain==='hot_water_distribution'&&[('group_'+g+'_hot_approach'),'hot_main'].includes(l.route),s+' unexpected hot inlet segment '+l.id+'.');
+       seq.unshift(l);node=l.a;
+       if(down.get(node).length>1)break;
+     }
+     requirePart(down.get(node).length===2&&up.get(node)?.length===1,s+' has no unique circulation take-off.');
+   }
+   let length=0,mark=null;
+   const arr=seq.map(l=>{
+      const v=l.values.wall,lr=l.values.fixedTreatment,dx=l.length_m;
+      requirePart(Number.isFinite(dx)&&dx>0&&Number.isFinite(l.diameter_mm)&&Number.isFinite(v)&&v>=0&&Number.isFinite(lr)&&lr>=0,s+' has missing results for '+l.id+'.');
+      const start=length;
+      if(l.a===landmark)mark=start;
+      length+=dx;
+      return {id:l.id,part:l.route,domain:l.domain,a:l.a,b:l.b,dia:l.diameter_mm,start,end:length,mid:start+dx/2,dx,v,lr,t:lr/assessmentDays};
+   });
+   requirePart(!landmark||mark!==null,s+' route marker is missing.');
+   const max=Math.max(...arr.map(l=>l.v)),tops=arr.filter(l=>Math.abs(l.v-max)<1e-9);
+   const post=arr.filter(l=>mark!==null&&l.start>=mark), peak=tops.length===1?tops[0]:null;
+   const taps=g&&cold?connections(s,all,arr,mark):[];
+   const positions=ret?returnMarks(s,arr,!cold):null;
+   return {s,arr,mark,taps,len:length,max,tops,peak,post,flat:tops.length===arr.length,landmarks:positions};
+ }
+ const cache=new Map();
+ function profiles(g,cold){
+   const ret=isReturn(),id=side.value+g;
+   if(!cache.has(id))cache.set(id,ALL_CASES.map(s=>trace(s,g,cold,ret)));
+   return cache.get(id);
+ }
+ let all=[],selectedRoutes=[],mode='m',title='',origin='',marker='',axisText='',fixed=false,cur=0,low=0,high=1;
+ const at=(r,x)=>mode==='p'?100*x/r.len:mode==='r'?x-r.mark:mode==='v'?x-r.len:mode==='u'?x-r.landmarks.pump:mode==='s'?x-r.landmarks.split:mode==='e'?x-r.landmarks.release:x;
+ const xx=t=>x0+(x1-x0)*(t-low)/(high-low);
+ const yy=t=>y1-(y1-y0)*t/120;
+ const unit=()=>mode==='p'?'%':' m';
+ const peakAt=r=>r.peak?f(at(r,r.peak.mid),mode==='p'?1:3)+unit():r.flat?'entire route':'multiple links';
+ function formatAxis(){
+   const g=Number(ports.value),cold=side.value!=='H',ret=isReturn();
+   title=(g?'Group '+g+' TMV':'Central TMV')+' · '+(cold?'Cold':'Hot')+' inlet';
+   origin=ret?'hall bend':cold?(g?'cold main':'fresh-water take-off'):'circulation take-off';
+   marker=cold?(g?'Final take-off':'Return junction'):ret?'Heater entry':'';
+   const options=[['m','From '+origin+' (m)'],['p','From route start (%)'],['v','Relative to TMV inlet (m)']];
+   if(ret)options.push(['u','Relative to pump (m)'],['s','Relative to return split (m)']);
+   if(marker)options.push(['r','Relative to '+marker.toLowerCase()+' (m)']);
+   if(ret&&!cold)options.push(['e','Relative to heater outlet (m)']);
+   axis.innerHTML=options.map(([key,v])=>'<option value="'+key+'">'+v+'</option>').join('');
+   if(!axis.dataset.ready)mode=ret||!marker?'m':'r';
+   else if(!options.some(item=>item[0]===mode)||(mode==='r'&&axis.dataset.marker!==marker))mode='m';
+   axis.dataset.ready='1';axis.dataset.marker=marker;axis.value=mode;
+   const path=ret?'Hall → pump → '+(cold?'return junction':'heater 3'):origin[0].toUpperCase()+origin.slice(1);
+   elem('sub').textContent=path+' → '+(g?'Group '+g+' ':'')+(cold?'cold':'hot')+' inlet · 120 h';
+ }
+ const colour={room:'#637889',pump:'#007565',split:'#64479b',branch:'#b64818',release:'#b64818'};
+ function landmarks(r){
+    const u=r.landmarks,xxAt=k=>xx(at(r,u[k]));
+    const x=xxAt('branch'),edge=u.hot?xxAt('release'):x1;
+    let fill=rect(x,y0,edge-x,y1-y0,u.hot?'#fff2de':'#e9f3f7'),labels='';
+    for(const k of ['room','pump','split','branch',...(u.hot?['release']:[])]){
+      const a=xxAt(k),col=colour[k];
+      labels+=ln(a,y0-7,a,y1,col,k==='room'?1.1:1.65,k==='room'?'2 5':k==='pump'?'':'4 4');
+    }
+    labels+=tx(xxAt('room'),24,'Technical room →','middle',13,colour.room,600);
+    labels+=tx(xxAt('pump')-3,24,'Pump','end',14,colour.pump,700);
+    labels+=tx(xxAt('split')+2,24,'Split','start',14,colour.split,700);
+    if(u.hot){
+      labels+=tx((x+edge)/2,17,'Heater 3','middle',14,colour.branch,700)+tx(x+3,34,'in','start',12,colour.branch,600)+tx(edge-3,34,'out','end',12,colour.release,600);
+      labels+=tx(x1,24,'Hot inlet','end',13,'#345569',650);
+    }else{
+      labels+=tx(x-6,24,'Return junction','end',13,colour.branch,700)+tx(x1,24,'Cold inlet','end',13,'#345569',650);
+    }
+    return [fill,labels];
+ }
+ function plot(exporting=false){
+   if(!selectedRoutes.length)return '';
+   const rs=selectedRoutes;
+   low=Math.min(...rs.map(r=>at(r,0)));high=Math.max(...rs.map(r=>at(r,r.len)));
+   const raw=(high-low)/10;
+   const step=[.05,.1,.2,.25,.5,1,2,2.5,5,10,20].find(v=>v>=raw-.000001)||20;
+   const marks=new Map();
+   for(const r of rs)if(r.mark!==null){const m=at(r,r.mark);marks.set(m.toFixed(6),m)}
+   let items=tx(x0,22,'TWPE (eq. h)','start',15,'#173849',650);
+   const events=rs[0].landmarks?landmarks(rs[0]):null;
+   if(events)items+=events[0];
+   else if(marks.size===1){
+     const x=xx([...marks.values()][0]);items+=rect(x,y0,x1-x,y1-y0,'#f0f5f7');
+   }
+   for(let y=0;y<=120;y+=20)items+=ln(x0,yy(y),x1,yy(y))+tx(x0-11,yy(y)+5,y,'end');
+   const ticks=[low];
+   for(let t=Math.ceil((low+1e-8)/step)*step;t<high-1e-8;t+=step){
+     if(xx(t)-x0>48&&x1-xx(t)>48)ticks.push(t);
+   }
+   ticks.push(high);
+   for(const t of ticks){
+     let label=String(+t.toFixed(2)).replace('-','−')+(mode==='p'?'%':'');
+     items+=ln(xx(t),y1,xx(t),y1+5,'#96aebb')+tx(xx(t),y1+24,label);
+   }
+   if(events)items+=events[1];
+   else if(rs[0].taps.length){
+     const taps=rs[0].taps;
+     for(const [i,p] of taps.entries()){
+       const x=xx(at(rs[0],p.x)),col=p.last?'#aa4417':'#576480';
+       const pair=taps.length>1;
+       const anchor=pair?(i%2?'start':'end'):'middle';
+       const label=pair?p.label:'Take-off to '+p.label;
+       items+=ln(x,y0-10,x,y1,col,p.last?1.8:1.4,'4 4');
+       items+=tx(x+(pair?(i%2?2:-2):0),23,label,anchor,14,col,700);
+     }
+   }else if(marks.size){
+     let k=0;
+     for(const m of marks.values()){
+       const x=xx(m);
+       items+=ln(x,y0-9,x,y1,'#56727f',1.3,'4 4');
+       let which=marks.size>1?' · '+rs.filter(r=>Math.abs(at(r,r.mark)-m)<1e-6).map(r=>r.s).join(', '):'';
+       items+=tx(x,marks.size>1?(k++%2?34:15):23,marker+which,x<235?'start':x>895?'end':'middle',13,'#425e72',600);
+     }
+   }
+   if(!events&&marks.size<2)items+=tx(x1,22,rs.every(r=>Math.abs(at(r,r.len)-high)<1e-8)?'TMV inlet':'Towards the TMV →','end',14,'#496c7a');
+   items+=tx((x0+x1)/2,325,axisText,'middle',15,'#375667',550);
+   for(let i=rs.length-1;i>=0;i--){
+     const r=rs[i],path=r.arr.map((l,k)=>(k?'L':'M')+xx(at(r,l.start)).toFixed(4)+' '+yy(l.v).toFixed(4)+' H'+xx(at(r,l.end)).toFixed(4)).join(' ');
+     items+='<path d="'+path+'" fill="none" stroke="'+palette[i]+'" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="'+(rs.length===1?'none':patterns[i]||'none')+'"/>';
+   }
+   rs.forEach((r,i)=>{if(!r.flat)for(const p of r.tops)items+=dot(xx(at(r,p.mid)),yy(p.v),rs.length===2?(i?4.3:6.4):5,palette[i])});
+   if(!exporting)items+='<g id="tp-guide" pointer-events="none"></g>';
+   return items;
+ }
+ function overview(exporting=false){
+   const bx=105,bw=485,top=98;
+   let items=tx(14,29,'All '+(ALL_CASES.length===8?'eight':'seven')+' configurations','start',20,'#15344b',700);
+   const cx=782;
+   for(let i=0;i<120;i++)items+=rect(cx+i*2,13,2.4,11,shade(i));
+   items+=tx(cx-10,25,'0','end',13)+tx(cx+120,40,'60','middle',12)+tx(cx+252,25,'120 eq. h','start',13);
+   const headings=[[13,'Case',''],[bx,'Route start → TMV inlet','0–100% of route length'],[670,'Length','m'],[751,'Peak','eq. h'],[850,'Position','% of route'],[945,'Position','m from start'],[1118,'TLRP at peak','log₁₀/day']];
+   for(const [x,a,b] of headings){const anchor=x<200?'start':'end';items+=tx(x,64,a,anchor,14,'#27495b',700)+tx(x,82,b,anchor,12)}
+   for(const [i,r] of all.entries()){
+     const y=top+41*i,k=selectedRoutes.indexOf(r),l=r.peak;
+     if(k>=0)items+=rect(1,y-4,1137,36,'#f0f6fa')+rect(1,y-4,4,36,palette[k]);
+     items+=tx(15,y+19,r.s,'start',16,k<0?'#345469':palette[k],700);
+     for(const q of r.arr)items+=rect(bx+bw*q.start/r.len,y,bw*q.dx/r.len+.14,27,shade(q.v));
+     if(r.landmarks){
+       for(const key of ['room','pump','split','branch','release']){
+         const pos=r.landmarks[key];if(pos===null)continue;
+         const x=bx+bw*pos/r.len;
+         items+=ln(x,y-1,x,y+28,'#fff',4.2)+ln(x,y-1,x,y+28,colour[key],2.3,key==='room'?'2 2':'');
+       }
+     }else if(r.taps.length){
+       for(const p of r.taps){
+         const x=bx+bw*p.x/r.len;
+         items+=ln(x,y-1,x,y+28,'#fff',4)+ln(x,y-1,x,y+28,p.last?'#cb551e':'#576480',p.last?2.7:2.2);
+       }
+     }else if(r.mark!==null){const x=bx+bw*r.mark/r.len;items+=ln(x,y-1,x,y+28,'#cb551e',2.5)}
+     if(!r.flat)for(const p of r.tops)items+=dot(bx+bw*p.mid/r.len,y+13.5,5.2,'#102e40');
+     const tie=r.flat?'All':'Tied',lr=Math.min(...r.tops.map(a=>a.t)),ur=Math.max(...r.tops.map(a=>a.t));
+     const tr=l?f(l.t):Math.abs(lr-ur)<1e-9?f(lr):f(lr,1)+'–'+f(ur,1);
+     for(const [x,a] of [[670,f(r.len)],[751,f(r.max)],[850,l?f(100*l.mid/r.len,1)+'%':tie],[945,l?f(l.mid,3):'—'],[1118,tr]])items+=tx(x,y+19,a,'end',x===1118&&tr.length>10?13:15,'#16394d',x===751||x===850?700:400);
+     if(!exporting)items+='<rect class="tp-hit" data-i="'+i+'" x="'+bx+'" y="'+y+'" width="'+bw+'" height="27"/>';
+   }
+   items+=dot(19,442,5.2,'#102e40')+tx(32,447,'Peak link midpoint','start',13);
+   const taps=all[0].taps;
+   if(taps.length>1)items+=ln(192,433,192,451,'#576480',2.3)+tx(204,447,'Other take-offs','start',13);
+   if(all[0].landmarks){
+     for(const [p,k,name] of [[185,'room','Room'],[269,'pump','Pump'],[348,'split','Split'],[416,'branch',all[0].landmarks.hot?'Heater 3 in / out':'Return junction']]){
+       items+=ln(p,433,p,451,colour[k],2.6,k==='room'?'2 2':'')+tx(p+10,447,name,'start',13);
+     }
+   }else if(marker){
+     const x=taps.length>1?333:192;
+     items+=ln(x,433,x,451,'#cb551e',2.6)+tx(x+12,447,taps.length?'Final take-off to '+taps.at(-1).label:marker,'start',13);
+   }
+   items+=tx(1118,447,'TWPE before screening  ·  Fixed-location TLRP averaged over five days','end',13);
+   return items;
+ }
+ function linkAt(r,x){
+    return r.arr.find((q,i)=>x>=at(r,q.start)-1e-8&&(x<at(r,q.end)-1e-8||i===r.arr.length-1&&x<=at(r,q.end)+1e-8));
+ }
+ function inspect(x,lock){
+   if(!selectedRoutes.length)return;
+   cur=Math.max(low,Math.min(high,x));fixed=lock;
+   const u=xx(cur);
+   let guide=ln(u,y0,u,y1,'#1d3644',1.25,'3 2');
+   const info=selectedRoutes.map((r,i)=>{
+     const l=linkAt(r,cur);
+     let h='<div class="tpcard" style="--pc:'+palette[i]+'"><strong>'+r.s+'</strong> &nbsp;';
+     if(!l)return h+'Outside this route</div>';
+     guide+=rect(u-4,yy(l.v)-4,8,8,palette[i]);
+     const zone={cold_water_distribution:'Cold distribution',hot_water_distribution:'Hot distribution',production:'Production',circulation_return:'Circulation return'}[l.domain]||'';
+     const detail=marker?' · '+f(Math.abs(l.mid-r.mark),3)+' m '+(l.mid<r.mark?'before':'after')+' '+marker.toLowerCase():'';
+     return h+'<code>'+escape(l.id)+'</code>'+
+       '<div><b>'+f(l.v)+'</b> eq. h TWPE &nbsp; · &nbsp; <b>'+f(l.t,3)+'</b> log₁₀/day</div>'+
+       '<div>Link midpoint '+f(l.mid,3)+' m from route start ('+f(100*l.mid/r.len,1)+'%)'+detail+'</div>'+
+       '<div>'+zone+' · '+f(l.dx,3)+' m · Internal diameter '+f(l.dia,1)+' mm</div></div>';
+   });
+   elem('guide').innerHTML=guide;elem('cards').innerHTML=info.join('');
+   elem('hint').textContent=(lock?'Position held':'Hover to inspect · Click to hold')+'   |   '+f(cur,mode==='p'?1:3)+unit();
+   elem('resume').disabled=!lock;
+ }
+ function hold(r,l){if(l)inspect(at(r,l.mid),true)}
+ function plotOptions(){
+   const cards=elem('cards'),buttons=elem('buttons');
+   cards.innerHTML='';buttons.innerHTML='';
+   elem('nav').hidden=!selectedRoutes.length;
+   if(!selectedRoutes.length)return;
+   for(const r of selectedRoutes)if(r.peak){
+     const b=document.createElement('button');b.textContent=r.s+' peak';b.onclick=()=>hold(r,r.peak);buttons.appendChild(b);
+   }
+   const tail=selectedRoutes.at(-1);
+   if(tail.landmarks){
+     const u=tail.landmarks;
+     const jumps=[[u.pump,-1,'Before pump'],[u.pump,0,'After pump'],[u.split,0,'After split'],[u.branch,-1,u.hot?'Before heater':'Before junction'],[u.branch,0,u.hot?'Heater entry':'After junction']];
+     if(u.hot)jumps.push([u.release,0,'After heater']);
+     for(const [pos,offset,name] of jumps){
+       const j=tail.arr.findIndex(l=>l.start===pos),l=tail.arr[j+offset];
+       const b=document.createElement('button');b.textContent=name;b.title=tail.s+' · '+l.id;b.onclick=()=>hold(tail,l);buttons.appendChild(b);
+     }
+   }else if(marker){
+     const ix=tail.arr.indexOf(tail.post[0]);
+     if(tail.taps.length>1){
+       for(const p of tail.taps){
+         const b=document.createElement('button');b.textContent='Before '+p.label;
+         b.title='Last link before the take-off to '+p.label;
+         b.onclick=()=>hold(tail,tail.arr.find(q=>q.end===p.x));buttons.appendChild(b);
+       }
+     }
+     for(const [delta,name] of [[-2,'Two before'],[-1,'One before'],[0,'Just after']]){
+       if(ix+delta<0||(tail.taps.length>1&&delta<0))continue;
+       const b=document.createElement('button');b.textContent=name+' '+(ports.value==='0'?'return':'final take-off');b.title='Use '+tail.s+' link midpoint';b.onclick=()=>hold(tail,tail.arr[ix+delta]);buttons.appendChild(b);
+     }
+   }
+   const resume=document.createElement('button');resume.id='tp-resume';resume.textContent='Resume hover';resume.onclick=()=>inspect(cur,false);buttons.appendChild(resume);
+   function value(e){let b=elem('line').querySelector('svg').getBoundingClientRect();return low+(high-low)*((e.clientX-b.left)*width/b.width-x0)/(x1-x0)}
+   const el=elem('line').querySelector('svg');
+   el.onpointermove=e=>{if(!fixed&&e.pointerType!=='touch'&&e.buttons===0)inspect(value(e),false)};
+   el.onclick=e=>inspect(value(e),!fixed||e.pointerType==='touch');
+   el.onkeydown=e=>{
+     if(e.key==='Escape')inspect(cur,false);
+     else if(['ArrowLeft','ArrowRight'].includes(e.key)){
+       e.preventDefault();const p=linkAt(tail,cur);const idx=p?tail.arr.indexOf(p):cur<at(tail,0)?-1:tail.arr.length;
+       hold(tail,tail.arr[Math.min(tail.arr.length-1,Math.max(0,idx+(e.key==='ArrowRight'?1:-1)))]);
+     }
+   };
+   const initial=tail.landmarks?(tail.peak||tail.arr.find(q=>q.start===tail.landmarks.split)):(tail.post[0]||tail.peak);
+   inspect(at(tail,(initial||tail.arr[0]).mid),false);
+ }
+ function readBar(e){
+   let el=e.target.closest('.tp-hit');if(!el)return;
+   let r=all[Number(el.dataset.i)],box=el.getBoundingClientRect();
+   const x=Math.min(1,Math.max(0,(e.clientX-box.left)/box.width))*r.len;
+   const l=r.arr.find(q=>q.end>x)||r.arr.at(-1);
+   elem('note').textContent=r.s+'  ·  '+l.id+'   |   '+f(l.v)+' eq. h TWPE   ·   '+f(l.t,3)+' log₁₀/day   ·   Link midpoint '+f(l.mid,3)+' m ('+f(l.mid/r.len*100,1)+'%) from route start   ·   Internal diameter '+f(l.dia,1)+' mm';
+   if(e.type==='click'){
+     if(selectedRoutes.includes(r))hold(r,l);
+     else elem('note').textContent+='  ·  Select '+r.s+' above to include it in the line plot.';
+   }
+ }
+ function update(){
+   try{
+     const g=Number(ports.value),cold=side.value!=='H';
+     mode=axis.value;axisText=axis.selectedOptions[0].textContent;
+     all=profiles(g,cold);
+     const diagram=elem('diagram');diagram.hidden=g!==0;
+     for(const el of diagram.querySelectorAll('[data-paths]'))el.classList.toggle('dim',!el.dataset.paths.includes(side.value));
+     selectedRoutes=all.filter(r=>CASES.includes(r.s));
+     const taps=all[0].taps;
+     // A single label may be shared only when the taps remain aligned.
+     const signature=r=>r.taps.map(p=>p.label+'@'+at(r,p.x).toFixed(6)).join('|');
+     requirePart(all.every(r=>signature(r)===signature(all[0])),'The selected axis places take-offs at different positions. Try another distance reference.');
+     elem('branches').hidden=!taps.length;
+     elem('branches').textContent=taps.length?'Take-offs from the cold main   ·   '+taps.map(p=>p.label+' at '+f(p.x,2)+' m').join('    ·    ')+'    |    The shaded section supplies only the group TMV. B = washbasin tap, T = toilet.':'';
+
+     if(isReturn()){
+       const m=all[0].landmarks;
+       const sig=r=>Object.values(r.landmarks).map(x=>typeof x==='number'?x.toFixed(6):x).join('|');
+       requirePart(all.every(r=>sig(r)===sig(all[0])),'The pump or branch landmarks differ between configurations.');
+       elem('branches').hidden=false;
+       elem('branches').textContent='From the hall bend   ·   Room boundary '+f(m.room)+' m   ·   Pump '+f(m.pump)+' m   ·   Split '+f(m.split)+' m   ·   '+
+         (m.hot?'Heater 3 from '+f(m.branch,3)+' to '+f(m.release,3)+' m (shaded)   ·   The last '+f(all[0].len-m.release)+' m lead to the hot inlet.':
+           'Return junction '+f(m.branch)+' m   ·   The shaded section is shared with the fresh supply to the cold inlet.');
+     }
+     elem('choices').innerHTML=all.map(r=>{
+       const k=selectedRoutes.indexOf(r),c=k>=0?palette[k]:'#758c9a';
+       return '<button type="button" data-s="'+r.s+'" aria-pressed="'+(k>=0)+'" style="--pc:'+c+'">'+
+         '<svg width="20" height="12" aria-hidden="true">'+(k>=0?ln(0,6,20,6,c,3,selectedRoutes.length===1?'':patterns[k]):ln(4,6,16,6,c,1.5)+ln(10,0,10,12,c,1.5))+'</svg>'+r.s+'</button>';
+     }).join('');
+     let summary=selectedRoutes.map(r=>r.s+' peak '+f(r.max)+' eq. h '+(r.flat?'along the full route':r.peak?'at '+peakAt(r):'at tied locations')).join('   ·   ');
+     if(selectedRoutes.length===2)summary+='    |    Peak change '+signed(selectedRoutes[1].max-selectedRoutes[0].max)+' eq. h';
+     elem('summary').textContent=summary||'Select one or more configurations above to display their lines. All routes remain available below.';
+     elem('line').innerHTML=selectedRoutes.length?svg(graphH,plot(),title+' · TWPE along the selected routes. Left and right arrows step along the last selected case.','tabindex="0"'):'';
+     elem('bars').innerHTML=svg(barH,overview(),'TWPE along all paths from route start to TMV inlet');
+     elem('note').textContent='Hover over any bar for link values. Click a selected route to hold the corresponding position on the line plot. The shaded rows follow the current map selection.';
+     elem('error').hidden=true;elem('content').hidden=false;elem('svg').disabled=false;elem('csv').disabled=false;
+     plotOptions();
+   }catch(e){
+     elem('error').textContent='Unable to trace this profile. '+e.message;elem('error').hidden=false;elem('content').hidden=true;elem('svg').disabled=true;elem('csv').disabled=true;
+   }
+ }
+ function download(blob,suffix){
+   const a=document.createElement('a'),url=URL.createObjectURL(blob);
+   a.href=url;a.download='School_'+(ports.value==='0'?'central':'group_'+ports.value)+'_'+(ports.value==='0'?({C:'fresh_cold',H:'return_via_heater',R:'return_to_cold'})[side.value]:side.value==='C'?'cold':'hot')+'_TWPE_'+suffix;
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+ }
+ function saveFigure(){
+   const lineH=selectedRoutes.length?graphH:0;
+   let b=tx(14,30,title+'  ·  Five-day TWPE','start',22,'#16394d',700);
+   b+=tx(14,55,isReturn()?'Hall → pump → '+(side.value==='H'?'heater 3 → hot inlet':'return junction → cold inlet'):'From the '+origin+' to the '+(side.value==='C'?'cold':'hot')+' inlet','start',15);
+   selectedRoutes.forEach((r,i)=>{
+      const x=width-12-(selectedRoutes.length-i)*78;
+      b+=ln(x,47,x+30,47,palette[i],3,selectedRoutes.length===1?'':patterns[i])+tx(x+36,52,r.s,'start',14,palette[i],700);
+   });
+   b+=ln(14,69,1120,69);
+   if(lineH)b+='<g transform="translate(0,76)">'+plot(true)+'</g>';
+   b+='<g transform="translate(0,'+(lineH+84)+')">'+overview(true)+'</g>';
+   b+=tx(14,lineH+barH+98,document.getElementById('tmvp').dataset.source||'School · 120-hour assessment','start',12,'#547082');
+   download(new Blob([svg(lineH+barH+112,b,title)],{type:'image/svg+xml;charset=utf-8'}),(selectedRoutes.map(r=>r.s).join('_')||'overview')+'.svg');
+ }
+ function saveValues(){
+   const events=(r,v)=>{
+     const m=r.landmarks;
+     if(!m)return '';
+     const names={room:'Room boundary',pump:'Pump',split:'Return split',branch:m.hot?'Heater 3 entry':'Return junction',release:'Heater 3 outlet'};
+     return Object.keys(names).filter(k=>m[k]!==null&&Math.abs(m[k]-v)<1e-8).map(k=>names[k]).join(' / ');
+   };
+   const rows=[['case','TMV','inlet','route_start','link_id','from_node','to_node','functional_domain','route_segment','length_m','internal_diameter_mm','start_m','end_m','midpoint_m','midpoint_percent','distance_to_inlet_m','marker','midpoint_relative_to_marker_m','TWPE_eq_h','fixed_TLRP_log10','mean_daily_fixed_TLRP_log10_per_day','at_route_maximum','take_off_at_start_to','take_off_at_end_to','landmark_at_start','landmark_at_end','pump_m','split_m','return_junction_m','heater_entry_m','heater_outlet_m']];
+   for(const r of all)for(const l of r.arr)rows.push([r.s,ports.value==='0'?'Central':'Group '+ports.value,side.value==='H'?'hot':'cold',origin,l.id,l.a,l.b,l.domain,l.part,l.dx,l.dia,l.start,l.end,l.mid,100*l.mid/r.len,r.len-l.mid,marker,marker?l.mid-r.mark:'',l.v,l.lr,l.t,+r.tops.includes(l),r.taps.find(p=>p.x===l.start)?.label||'',r.taps.find(p=>p.x===l.end)?.label||'',
+     events(r,l.start),events(r,l.end),r.landmarks?.pump??'',r.landmarks?.split??'',marker==='Return junction'?r.mark:'',r.landmarks?.hot?r.mark:'',r.landmarks?.release??'']);
+   const csv=rows.map(row=>row.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+   download(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),'S0-'+ALL_CASES.at(-1)+'.csv');
+ }
+ elem('choices').onclick=async e=>{
+   const b=e.target.closest('button[data-s]');if(!b)return;
+   const s=b.dataset.s,ids=CASES.includes(s)?CASES.filter(k=>k!==s):[...CASES,s];
+   const y=document.getElementById('tmvp').getBoundingClientRect().top;
+   const pending=selectCases(ids);
+   await Promise.resolve();
+   const keepPlace=()=>window.scrollBy(0,document.getElementById('tmvp').getBoundingClientRect().top-y);
+   keepPlace();await pending;keepPlace();
+ };
+ elem('bars').onpointermove=readBar;elem('bars').onclick=readBar;
+ ports.onchange=()=>{chooseRoute();formatAxis();update()};
+ side.onchange=()=>{formatAxis();update()};
+ axis.onchange=update;elem('svg').onclick=saveFigure;elem('csv').onclick=saveValues;
+ document.addEventListener('tmv-profile-selection',update);
+ chooseRoute();formatAxis();update();
+})();
+</script>
+</body></html>

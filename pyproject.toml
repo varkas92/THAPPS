@@ -1,14 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "thapps"
-version = "0.1.0"
+version = "1.0.0"
 description = "Thermo-Hydraulic Analyser for Premise Plumbing Systems"
 readme = "README.md"
+authors = [{name = "Kevin Vargas"}]
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
+
+[project.urls]
+Repository = "https://github.com/varkas92/THAPPS"
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
@@ -17,3 +23,6 @@ dependencies = {file = ["requirements.txt"]}
 where = ["."]
 include = ["thapps", "thapps.*"]
 exclude = ["examples", "examples.*"]
+
+[tool.setuptools.package-data]
+thapps = ["assets/*.html", "assets/map_colours.js"]

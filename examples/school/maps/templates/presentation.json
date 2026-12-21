@@ -1,0 +1,243 @@
+{
+  "metrics": {
+    "temperature": {
+      "label": "Maximum link temperature",
+      "unit": "°C",
+      "field": "T_max_C",
+      "time": "T_max_time_s",
+      "scale": 1
+    },
+    "domain": {
+      "label": "Network classification",
+      "unit": "",
+      "field": "domain",
+      "time": null,
+      "scale": 1,
+      "categorical": true,
+      "categories": [
+        {
+          "label": "Cold distribution",
+          "color": "#1674cc"
+        },
+        {
+          "label": "Hot distribution",
+          "color": "#db343b"
+        },
+        {
+          "label": "Production",
+          "color": "#68717b"
+        },
+        {
+          "label": "Circulation return",
+          "color": "#a2a8ae"
+        }
+      ]
+    },
+    "age": {
+      "label": "Maximum link-mean water age",
+      "unit": "h",
+      "field": "water_age_mean_max_s",
+      "time": "water_age_mean_max_time_s",
+      "scale": 3600
+    },
+    "wall": {
+      "label": "TWPE · wetted inner surface",
+      "unit": "equivalent h",
+      "field": "TWPE_s",
+      "time": null,
+      "scale": 3600
+    },
+    "bulkD": {
+      "label": "TWBE · distribution-referenced history",
+      "unit": "equivalent h",
+      "field": "D_peak_TWBE_D_s",
+      "time": "D_peak_time_s",
+      "scale": 3600
+    },
+    "bulkSrc": {
+      "label": "TWBE · source-referenced history",
+      "unit": "equivalent h",
+      "field": "src_peak_TWBE_src_s",
+      "time": "src_peak_time_s",
+      "scale": 3600
+    },
+    "fixedTreatment": {
+      "label": "Fixed-link TLRP · wetted inner surface",
+      "unit": "log10 potential",
+      "field": "TLRP_location_log10",
+      "time": "TLRP_location_first_max_time_s"
+    },
+    "insulation": {
+      "label": "Pipe insulation thickness",
+      "field": "insulation",
+      "unit": "mm"
+    },
+    "heatCumIn": {
+      "label": "Cumulative radial heat gain · Q_in",
+      "unit": "kWh/m"
+    },
+    "heatCumOut": {
+      "label": "Cumulative radial heat loss · Q_out",
+      "unit": "kWh/m"
+    },
+    "heatCumGross": {
+      "label": "Cumulative gross radial exchange · Q_gross",
+      "unit": "kWh/m"
+    },
+    "heatPeakGain": {
+      "label": "Peak radial heat gain rate",
+      "unit": "W/m"
+    },
+    "heatPeakLoss": {
+      "label": "Peak radial heat loss rate",
+      "unit": "W/m"
+    },
+    "heatPeakGross": {
+      "label": "Peak gross radial exchange rate",
+      "unit": "W/m"
+    }
+  },
+  "domains": [
+    "cold_water_distribution",
+    "hot_water_distribution",
+    "production",
+    "circulation_return"
+  ],
+  "views": {
+    "full": {
+      "label": "Whole network",
+      "x": [
+        -13.0,
+        90.5
+      ],
+      "y": [
+        -33.2,
+        8.3
+      ],
+      "z": [
+        -3.0,
+        4.6
+      ]
+    },
+    "group0": {
+      "label": "Group 1",
+      "x": [
+        2.5,
+        9.0
+      ],
+      "y": [
+        -1.0,
+        4.1
+      ],
+      "z": [
+        0.5,
+        4.303996803835
+      ]
+    },
+    "group1": {
+      "label": "Group 2",
+      "x": [
+        57.7,
+        66.3
+      ],
+      "y": [
+        -1.0,
+        8.3
+      ],
+      "z": [
+        0.30000000000000004,
+        4.3
+      ]
+    },
+    "group2": {
+      "label": "Group 3",
+      "x": [
+        65.6,
+        73.3
+      ],
+      "y": [
+        -1.0,
+        8.3
+      ],
+      "z": [
+        0.30000000000000004,
+        4.3
+      ]
+    },
+    "group3": {
+      "label": "Group 4",
+      "x": [
+        71.4,
+        81.1
+      ],
+      "y": [
+        -1.0,
+        8.3
+      ],
+      "z": [
+        0.30000000000000004,
+        4.3
+      ]
+    },
+    "group4": {
+      "label": "Group 5",
+      "x": [
+        68.7,
+        79.8
+      ],
+      "y": [
+        -4.9,
+        1.5
+      ],
+      "z": [
+        0.30000000000000004,
+        4.3
+      ]
+    },
+    "group5": {
+      "label": "Group 6",
+      "x": [
+        79.2,
+        90.5
+      ],
+      "y": [
+        -9.8,
+        1.5
+      ],
+      "z": [
+        0.30000000000000004,
+        4.3
+      ]
+    },
+    "equipment_original": {
+      "label": "Original technical room",
+      "x": [
+        -9.0,
+        -3.0
+      ],
+      "y": [
+        -8.5,
+        -5.73
+      ],
+      "z": [
+        -0.9,
+        3.2
+      ]
+    },
+    "equipment_moved": {
+      "label": "Moved technical room",
+      "x": [
+        73.0,
+        79.0
+      ],
+      "y": [
+        -8.5,
+        -5.73
+      ],
+      "z": [
+        -0.9,
+        3.2
+      ]
+    }
+  }
+}

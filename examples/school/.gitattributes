@@ -1,0 +1,2 @@
+# Preserve the example inputs byte for byte across platforms.
+inputs/** -text

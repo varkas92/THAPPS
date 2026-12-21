@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>THAPPS · Network design maps</title>
+<style>__MAP_STYLE__
+#summary{line-height:1.55}
+#network .changes{margin:0;padding:10px 16px 12px;border-top:1px solid var(--line)}
+#legend span{font-weight:500}
+#legend .chip{height:5px;width:18px}
+#network .meta{gap:6px 14px}
+#transitions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:7px 18px}
+#transitions span{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+#transitions b{color:#244657;font-weight:600}
+
+</style></head><body>
+<header>
+<div class="brand"><svg width="35" height="34" viewBox="0 0 35 34" fill="none" aria-hidden="true"><path d="M5 7H28V27H17V17H5Z" stroke="#56d6c4" stroke-width="2.6" stroke-linejoin="round"/><g fill="white"><circle cx="5" cy="7" r="3.2"/><circle cx="28" cy="7" r="3.2"/><circle cx="17" cy="17" r="3.2"/><circle cx="28" cy="27" r="3.2"/></g></svg>THAPPS</div>
+<div class="headbar"></div>
+<h1>Network design maps</h1><span class="testTitle">School · Design</span></header>
+<main class="mainContent">
+<section id="network" class="card">
+<div class="cardTop"><h2>Design comparison</h2><span class="mutedP">Compare consecutive school configurations</span>
+<button id="savemap" class="png" title="Save the design map as a PNG">Save PNG</button></div>
+<div class="options">
+<label class="metric" style="flex-basis:385px">Configurations<select id="pair"></select></label>
+<label class="region">Show changes in<select id="metric"><option value="all">All design attributes</option><option value="route">Routing</option><option value="diameter">Internal diameter</option><option value="insulation">Insulation thickness</option><option value="domain">Functional classification</option></select></label>
+<label class="region">Linework<select id="side"><option value="both">Overlay both</option><option value="old">Earlier only</option><option value="new">Later only</option></select></label>
+<label class="projection">Projection<span class="inset"><span data-ico="cube"></span><select id="projection" aria-label="Projection"><option value="top">Top plan</option><option value="3d">3D view</option><option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option><option value="bottom">Bottom</option></select></span></label>
+<div class="display"><button class="icon bordered" id="settings" data-ico="sliders" aria-label="Display settings" title="Display settings" aria-controls="menu" aria-expanded="false"></button>
+<div class="popover" id="menu" hidden><h3>Map display</h3>
+
+<label><input type="checkbox" checked id="shells">Heater envelopes</label>
+<label><input type="checkbox" id="grid" checked>Distance grid</label></div></div>
+</div>
+<div id="cameraBar" role="group" aria-label="Map controls" hidden>
+  <div class="cameraModes" role="group" aria-label="Drag tool">
+    <button data-tool="rotate" aria-pressed="true" data-ico="orbit" title="Drag to rotate the network">Rotate</button>
+    <button data-tool="pan" aria-pressed="false" data-ico="pan" title="Drag to move the network">Pan</button>
+    <button data-tool="zoom" aria-pressed="false" data-ico="search" title="Drag up to zoom in or down to zoom out">Zoom</button>
+  </div>
+  <span id="cameraHint" aria-live="polite"></span>
+
+  <div class="cameraActions">
+    <button class="icon" id="cameraIn" aria-label="Zoom in" data-ico="add" title="Zoom in"></button>
+    <button class="icon" id="cameraOut" aria-label="Zoom out" data-ico="subtract" title="Zoom out"></button>
+    <button id="cameraFit" data-ico="fit" title="Fit the whole network at the current angle">Fit</button>
+    <button id="cameraReset" data-ico="reset" title="Full network at the default oblique angle with Rotate selected">Reset</button>
+  </div>
+</div>
+<div id="floatingInfo" role="tooltip" hidden></div>
+<div class="meta"><div id="summary" aria-live="polite"></div><div id="transitions" hidden></div></div>
+<div id="map" class="mapPane" aria-label="Network geometry"></div>
+<div class="changes"><div id="legend" class="legend" aria-label="Map legend"></div></div>
+<details class="guide"><summary>Reading the design maps</summary>
+<p>Hover over a pipe for the earlier and later values. When links overlap, use Linework to show one configuration. Drag to pan in a plan view. In 3D, drag to rotate or hold Shift to pan. Scroll to zoom.</p>
+<p>A section is shared wherever the two pipe centrelines coincide in three dimensions. Link names, direction and subdivisions can differ. Pipes that cross at a point or overlap only in the current view have no shared length.</p>
+<p>Routing highlights sections present in only one configuration. The other layers compare values along shared sections. The summary covers the full pair, even when only one configuration is shown. A section can contribute to several changes. Hover to see the original model links and the length being compared.</p>
+<p>The heater envelopes show the equivalent usable-water volume.</p></details>
+</section></main>
+<script type="application/json" id="study-data">__MAP_DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('study-data').textContent);
+const el=id=>document.getElementById(id);
+const chart=el('map');
+const colors={context:'#95a9b6',unpaired:'#ae997c',old:'#b04c24',new:'#176aa0',diameter:'#5b3798',insulation:'#087960',domain:'#a13467',multiple:'#222f4e',increase:'#1956a2',decrease:'#ac4e18',focus:'#101821'};
+const labels={context:'Unchanged on shared route',unpaired:'No corresponding section',old:'Earlier linework',new:'Later linework',diameter:'Internal diameter',insulation:'Insulation thickness',domain:'Functional classification',multiple:'Multiple changes',increase:'Increased',decrease:'Decreased',focus:'Selected link'};
+const names={S0:'Baseline',S1:'Technical room relocation',S2:'Heat traps',S3:'Cold-water main rerouting',S4X:'Lower central TMV setpoint',S5X:'Lower heater setpoints',S6X:'Scheduled circulation',S7X:'Restored temperature setpoints'};
+const escape=value=>String(value).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[s]);
+const mm=x=>x==null?'unavailable':`${Number(x.toFixed(2))} mm`;
+const nice=x=>x.replaceAll('_',' ');
+const selectedPair=()=>data.pairs[Number(el('pair').value)];
+const linkAt=(side,id)=>data.cases[selectedPair()[side]].links[id];
+data.pairs.forEach((p,i)=>el('pair').add(new Option(`${p.old} → ${p.new} · ${names[p.new]}`,i)));
+function paths(p,side) {
+  if(side==='old')return p.rows.filter(row=>row[0]!=null).map(row=>[row,row[0]]);
+  if(side==='new')return p.rows.filter(row=>row[1]!=null).map(row=>[row,row[1]]);
+  return p.rows.map(row=>row[1]==null?[row,row[0]]:[row,row[1]]);
+}
+function category(row,choice){
+  if(row[0]==null)return choice==='all'||choice==='route'?'new':'unpaired';
+  if(row[1]==null)return choice==='all'||choice==='route'?'old':'unpaired';
+  const fields=row[2];
+  if(choice==='all')return fields.length>1?'multiple':fields[0]||'context';
+  if(!fields.includes(choice))return 'context';
+  if(choice==='domain')return 'domain';
+  const index=choice==='diameter'?1:2;
+  const before=linkAt('old',row[0])[index], after=linkAt('new',row[1])[index];
+  return before==null||after==null?choice:after>before?'increase':'decrease';
+}
+function rowText(row){
+  const p=selectedPair(), choice=el('metric').value;
+  const length=metres(sectionLength(row),3);
+  const shared=row[0]!=null&&row[1]!=null;
+  const headline=shared?'Shared section':(row[0]==null?p.new:p.old)+' only';
+  let note='';
+  if(shared){
+    const fields=choice==='all'?row[2]:row[2].filter(key=>key===choice);
+    note=fields.map(key=>{
+      if(key==='domain')return 'Functional classification changed';
+      const index=key==='diameter'?1:2;
+      return labels[key]+' '+transition(row,index);
+    }).join('<br>');
+    if(!note&&choice!=='route')note=choice==='all'?'No change in mapped attributes':labels[choice]+' unchanged';
+  }
+  const details=['old','new'].flatMap((side,i)=>{
+    if(row[i]==null)return [];
+    const l=linkAt(side,row[i]);
+    return [
+      `<b>${p[side]} · ${escape(row[i])}</b>`,
+      `Internal diameter ${mm(l[1])} · Insulation thickness ${mm(l[2])}`,
+      `${escape(nice(l[3]))} · ${escape(nice(l[4]))}`,
+      `Full model link ${metres(l[5],3)}`
+    ];
+  });
+  return [`<b>${headline} · ${length}</b>`,note,...details].filter(Boolean).join('<br>');
+}
+
+function sectionLength(row){
+  const [a,b]=row[3];
+  return Math.hypot(...a.map((x,i)=>x-b[i]));
+}
+function metres(value,digits=2){
+  return value>0&&value<10**-digits?'<'+10**-digits+' m':Number(value.toFixed(digits))+' m';
+}
+function transition(row,index){
+  const before=linkAt('old',row[0])[index],after=linkAt('new',row[1])[index];
+  return (before==null?'unavailable':Number(before.toFixed(2)))+' → '+mm(after);
+}
+function showSummary(p,choice){
+  const s=p.summary.metres;
+  const routing=[`${metres(s.matched)} shared`,`${metres(s.routeOld)} in ${p.old} only`,`${metres(s.routeNew)} in ${p.new} only`].join(' · ');
+  const unchanged=!s.routeOld&&!s.routeNew&&!s.diameter&&!s.insulation&&!s.domain;
+  let text;
+  if(unchanged)text=metres(s.matched)+' shared by '+p.old+' and '+p.new+'. No changes in routing, internal diameter, insulation thickness or classification.';
+  else if(choice==='route')text=routing;
+  else if(choice==='all'){
+    const fields=['diameter','insulation','domain'].filter(k=>s[k]>0);
+    text=[routing,...fields.map(k=>labels[k]+' changed along '+metres(s[k]))].join(' · ');
+  }else{
+    text=s[choice]?`${labels[choice]} changed along ${metres(s[choice])} of the ${metres(s.matched)} shared by ${p.old} and ${p.new}.`:
+      s.matched?`${labels[choice]} was unchanged along all ${metres(s.matched)} of shared pipework.`:'No shared pipework to compare.';
+  }
+  el('summary').textContent=text;
+  const changes=new Map();
+  if(choice==='diameter'||choice==='insulation'){
+    for(const row of p.rows){
+      if(!row[2].includes(choice))continue;
+      const label=transition(row,choice==='diameter'?1:2);
+      const item=changes.get(label)||{colour:colors[category(row,choice)],length:0};
+      item.length+=sectionLength(row);
+      changes.set(label,item);
+    }
+  }
+  el('transitions').hidden=!changes.size;
+  el('transitions').innerHTML=[...changes].sort((a,b)=>b[1].length-a[1].length).map(([label,t])=>
+    `<span><i class="chip" style="--c:${t.colour}"></i><b>${escape(label)}</b> · ${metres(t.length)}</span>`).join('');
+}
+__MAP_VIEW__
+
+function appendShell(items,lines,color,content){
+ const group={};
+ for(const line of lines)for(let i=1;i<line.length;i++){
+  items.push({name:'Tank',token:group,points:[line[i-1],line[i]],level:-1,tank:true,width:1.25,color,hoverable:true,tip:()=>content})
+ }
+}
+
+const colours = { shell: '#6c91a9', earlierShell: '#b04c24', laterShell: '#176aa0' };
+const shellLabel = 'Water-heater envelopes';
+function tankLines(tank, is3) {
+  const at = (a, z) => [tank.x + tank.radius_m * Math.cos(a), tank.y + tank.radius_m * Math.sin(a), z];
+  const ring = z => Array.from({ length: 65 }, (_, i) => at(i * Math.PI / 32, z));
+  const lines = [ring(tank.z0)];
+  if (is3) {
+    lines.push(ring(tank.z1));
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      lines.push([at(a, tank.z0), at(a, tank.z1)]);
+    }
+  }
+  return lines;
+}
+
+function tanksFor(pair, side, is3) {
+  const byEnvelope = new Map();
+  for (const scenarioSide of side === 'both' ? ['old', 'new'] : [side]) {
+    const scenario = pair[scenarioSide];
+    for (const tank of data.cases[scenario].tanks) {
+      const key = JSON.stringify([tank.id, tank.x, tank.y, tank.z0, tank.z1, tank.radius_m]);
+      if (!byEnvelope.has(key)) byEnvelope.set(key, { tank, scenarioSide, scenarios: [] });
+      byEnvelope.get(key).scenarios.push(scenario);
+    }
+  }
+  const targets = [];
+  for (const { tank, scenarioSide, scenarios } of byEnvelope.values()) {
+    const shared = scenarios.length === 2 || side !== 'both';
+    const colour = shared ? colours.shell : scenarioSide === 'old' ? colours.earlierShell : colours.laterShell;
+    const tip = '<b>' + scenarios.join(' / ') + ' · ' + escape(tank.id) + '</b><br>' +
+      'Equivalent water-envelope diameter ' + (2 * tank.radius_m).toFixed(2) + ' m<br>' +
+      'Height ' + (tank.z1 - tank.z0).toFixed(2) + ' m';
+    targets.push({ lines: tankLines(tank, is3), tip, colour, width: 1.5, priority: 0, row: null });
+  }
+  return targets;
+}
+
+function render(){
+ const p=selectedPair(),side=el('side').value,choice=el('metric').value,classes=new Set();
+ const items=paths(p,side).map(([row,id])=>{
+  const key=category(row,choice),points=row[3],background=key==='context'||key==='unpaired';
+  classes.add(key);
+  return {name:id,token:row,points,row,tip:()=>rowText(row),hoverable:true,
+    color:colors[key],width:background?1.6:3.8,level:background?0:2}
+ });
+ const tanks=el('shells').checked?tanksFor(p,side,true):[];
+ for(const target of tanks)appendShell(items,target.lines,target.colour,target.tip);
+ const order=['context','unpaired','old','new','diameter','insulation','domain','multiple','increase','decrease'];
+ const entries=order.filter(k=>classes.has(k)).map(key=>[colors[key],key==='context'?
+   (choice==='route'?'Shared pipework':choice==='all'?'Unchanged pipework':'Unchanged '+labels[choice].toLowerCase()):labels[key]]);
+ if(tanks.length)entries.push([colours.shell,shellLabel]);
+ el('legend').innerHTML=entries.map(([color,label])=>'<span><i class="chip" style="--c:'+color+'"></i>'+label+'</span>').join('');
+ showSummary(p,choice);
+ const title=p.old+' → '+p.new+' · '+el('metric').selectedOptions[0].textContent;
+ networkView.update([{id:'map',items,title,file:p.old+'_'+p.new+'_'+choice+'_'+side,
+   keyForPNG:{entries},footer:el('side').selectedOptions[0].textContent+' · '+el('summary').textContent
+ }],{x:data.bounds[0],y:data.bounds[1],z:data.bounds[2]})
+}
+for(const id of ['pair','metric','side','shells'])el(id).onchange=render;
+render();
+</script></body></html>

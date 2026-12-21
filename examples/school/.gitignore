@@ -1,0 +1,5 @@
+# The repository rules exclude results/, generated HTML and .thapps histories.
+# These files may also be created beside a user-selected destination.
+School_*_review.zip
+School_check_summary.zip
+*.zip.part

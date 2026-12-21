@@ -1,0 +1,24 @@
+cff-version: "1.2.0"
+type: software
+message: "Please cite the version of THAPPS used for your calculations. Cite any archived study data separately."
+title: "THAPPS — Thermo-Hydraulic Analyser for Premise Plumbing Systems"
+authors:
+  - family-names: "Vargas"
+    given-names: "Kevin"
+version: "1.0.0"
+license: "BSD-3-Clause"
+repository-code: "https://github.com/varkas92/THAPPS"
+url: "https://github.com/varkas92/THAPPS"
+abstract: >-
+  THAPPS simulates flow, temperature, heat exchange and water age in
+  building water networks. It couples EPANET hydraulics to thermal
+  transport and updates thermostatic mixing valve flows from the inlet
+  temperatures. A school example covers design checks, multi-day
+  assessment and comparison of operating strategies.
+keywords:
+  - premise plumbing
+  - building water systems
+  - thermal modelling
+  - hydraulics
+  - thermostatic mixing valves
+  - EPANET

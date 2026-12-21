@@ -1,435 +1,161 @@
-# temperature.py
+"""Account for thermal energy and summarise radial exchange by model link."""
 
 from __future__ import annotations
 
+import json
+import math
 from pathlib import Path
+from time import monotonic
 from typing import Any
 
 import numpy as np
 import pandas as pd
-from tqdm import tqdm
 
-from config import G
-from .properties import get_property, get_pipe_properties, get_R
+from .results import _radial_reversals, emit, stage
 
-EXCLUDE_LINKS = {"extra", "HWH"}
+# ==========================================================================
+# Heat balances and Excel tables
+# ==========================================================================
 
-def _estimate_surface_temperatures(
-        t_bulk: float,
-        t_room: float,
-        ) -> tuple[float, float, float]:
+
+def build_coupled_heat_loss_tables(run) -> dict[str, pd.DataFrame]:
+    """Summarise the recorded heat at the report times of a run or window.
+
+    Element metadata distinguishes storage from ordinary inter-tank pipes.
+    Only the heater records supply heater input. Ordinary pipes can also
+    exchange heat with the source boundary.
     """
-    Estimate inner/outer pipe surface temperatures needed by get_R().
-    """
-    t_arit_mean = (t_bulk + t_room) / 2
-
-    if t_bulk * t_room >= 0:
-        t_geom_mean = (t_bulk * t_room) ** 0.5
-    else:
-        t_geom_mean = t_arit_mean
-
-    if t_bulk >= t_room:
-        t_s_in = t_arit_mean
-        t_s_ex = t_geom_mean
-    else:
-        t_s_in = t_geom_mean
-        t_s_ex = t_arit_mean
-
-    return t_s_in, t_s_ex, t_s_ex
+    times = pd.Index(run.results.node["demand"].index, name="Time (s)")
+    ordinary = [n for n, p in run.network.pipes() if p.thermal_kind == "pipe"]
+    heaters = [n for n, p in run.network.pipes() if p.thermal_kind == "heater"]
+    return _recorded_heat_tables(run.heat, times, ordinary, heaters)
 
 
-def _prepare_pipe_for_heat_loss(
-        pipe: Any,
-        pipes_df: pd.DataFrame,
-        ) -> None:
-    """
-    Attach the thermal attributes required by get_R() to a WNTR pipe object.
-    """
-    (
-        t_room,
-        t_initial,
-        mat_pipe,
-        e_pipe,
-        k_insulator,
-        e_insulator,
-        k_wall,
-        z_wall,
-        is_insulated,
-        has_wall,
-    ) = get_pipe_properties(pipe.name, pipes_df)
+def _recorded_heat_tables(records, times, ordinary, heaters):
+    """Use the recorded energies once per report, including any short final interval."""
 
-    pipe.temperature_infinity = t_room
-    pipe.temperature = t_initial
-    pipe.mat_pipe = mat_pipe
-    pipe.e_link = e_pipe
-    pipe.k_insulator = k_insulator
-    pipe.e_insulator = e_insulator
-    pipe.k_wall = k_wall
-    pipe.z_wall = z_wall
-    pipe.insulator = is_insulated
-    pipe.wall = has_wall
+    def frame(field, names):
+        values = {}
+        for name in names:
+            series = records[name].get(field, [])
+            if len(series) != len(times) or not np.isfinite(series).all():
+                raise ValueError(f"{name}: heat field {field} must match every report time.")
+            values[name] = series
+        return pd.DataFrame(values, index=times)
 
-    # Defaults used by get_R(). Adjust if you already calculate orientation elsewhere.
-    pipe.theta = getattr(pipe, "theta", 0.0)
-
-
-def _calculate_total_heat_capacity(
-        pipe: Any,
-        t_bulk: float,
-        interpolators: dict[str, Any],
-        ) -> float:
-    """
-    Calculate water + pipe-wall heat capacity for one full pipe segment [J/°C].
-    """
-    d = pipe.diameter
-    length = pipe.length
-    e_pipe = pipe.e_link
-    mat_pipe = pipe.mat_pipe
-
-    a_cross = np.pi * d ** 2 / 4
-    a_pipe = np.pi / 4 * ((d + 2 * e_pipe) ** 2 - d ** 2)
-
-    rho_water = get_property(t_bulk, "w_rho", interpolators)
-    cp_water = get_property(t_bulk, "w_cp", interpolators)
-
-    rho_pipe = get_property(t_bulk, f"{mat_pipe}_rho", interpolators)
-    cp_pipe = get_property(t_bulk, f"{mat_pipe}_cp", interpolators)
-
-    c_water = rho_water * cp_water * a_cross * length
-    c_pipe = rho_pipe * cp_pipe * a_pipe * length
-
-    return c_water + c_pipe
-
-
-def build_heat_loss_tables_from_timeseries(
-        temperature_df: pd.DataFrame,
-        flow_df: pd.DataFrame,
-        wn: Any,
-        pipes_df: pd.DataFrame,
-        interpolators: dict[str, Any],
-        time_step: int,
-        g: float = G,
-        ) -> dict[str, pd.DataFrame]:
-    """
-    Build heat-loss result tables from existing link temperature and flow results.
-
-    Parameters
-    ----------
-    temperature_df : pandas.DataFrame
-        Link temperature results. Index must be simulation time [s].
-        Columns must be link names.
-
-    flow_df : pandas.DataFrame
-        Link flowrate results. Index must be simulation time [s].
-        Columns must be link names.
-
-    wn : object
-        WNTR network model loaded from the same INP file.
-
-    pipes_df : pandas.DataFrame
-        Pipe-property table loaded from network_properties.xlsx.
-
-    interpolators : dict
-        Temperature-dependent property interpolators.
-
-    time_step : int
-        Time step [s].
-
-    g : float
-        Gravitational acceleration [m/s²].
-
-    Returns
-    -------
-    dict[str, pandas.DataFrame]
-        Dictionary of heat-loss result tables ready for Excel export.
-    """
-    # Keep only common time index.
-    common_index = temperature_df.index.intersection(flow_df.index)
-    temperature_df = temperature_df.loc[common_index]
-    flow_df = flow_df.loc[common_index]
-    flow_df = flow_df / 1000 / 60
-
-    link_names = [
-        name
-        for name in temperature_df.columns
-        if name in flow_df.columns
-        and name not in EXCLUDE_LINKS
-        and not str(name).startswith("HWH")
-    ]
-
-    radial_heat_flowrate = pd.DataFrame(index=common_index, columns=link_names, dtype=float)
-    radial_heat_transferred = pd.DataFrame(index=common_index, columns=link_names, dtype=float)
-    net_heat_change = pd.DataFrame(index=common_index, columns=link_names, dtype=float)
-
-    for link_name in tqdm(link_names, desc="Processing links", unit="link"):
-        pipe = wn.get_link(link_name)
-
-        if getattr(pipe, "link_type", None) != "Pipe":
-            continue
-
-        _prepare_pipe_for_heat_loss(pipe, pipes_df)
-
-        for i, time in enumerate(common_index):
-            current_temperature = float(temperature_df.loc[time, link_name])
-            current_flow = abs(float(flow_df.loc[time, link_name]))
-
-            t_room = pipe.temperature_infinity
-            
-            t_s_in, t_s_ex, t_s_ex_air = _estimate_surface_temperatures(
-                t_bulk=current_temperature,
-                t_room=t_room,
-            )
-
-            package = {
-                "volume": pipe.diameter ** 2 * np.pi / 4 * pipe.length,
-                "temperature": current_temperature,
-                "temperature_s_in": t_s_in,
-                "temperature_s_ex": t_s_ex,
-                "temperature_s_ex_air": t_s_ex_air,
-                "old_pipe": link_name,
-            }
-
-            r_overall, *_ = get_R(
-                pipe=pipe,
-                package=package,
-                flow=current_flow,
-                interpolators=interpolators,
-                g=g,
-            )
-
-            # Positive = heat transferred from pipe/water to room.
-            qdot_radial = (current_temperature - t_room) / r_overall
-            radial_heat_flowrate.loc[time, link_name] = qdot_radial
-            
-            if i == 0:
-                net_heat_change.loc[time, link_name] = 0.0
-                continue
-
-            previous_time = common_index[i - 1]
-            previous_temperature = float(temperature_df.loc[previous_time, link_name])
-
-            radial_heat_transferred.loc[time, link_name] = qdot_radial * time_step
-
-            t_capacity = (current_temperature + previous_temperature) / 2
-
-            c_total = _calculate_total_heat_capacity(
-                pipe=pipe,
-                t_bulk=t_capacity,
-                interpolators=interpolators,
-            )
-    
-            net_heat_change.loc[time, link_name] = c_total * (
-                current_temperature - previous_temperature
-            )
-    
-        radial_heat_transferred[link_name] = (
-            radial_heat_flowrate[link_name].shift(1) * time_step
-        )
-        radial_heat_transferred.loc[common_index[0], link_name] = 0.0
-    
-    aggregated = pd.DataFrame(index=common_index)
-
-    aggregated["Total Net Heat Change (J)"] = net_heat_change.sum(axis=1)
-
-    aggregated["Total Heat Transferred - Pipes to Room (J)"] = (
-        radial_heat_transferred.where(radial_heat_transferred > 0, 0.0).sum(axis=1)
-    )
-
-    room_to_pipes_raw = (
-        radial_heat_transferred.where(radial_heat_transferred < 0, 0.0).sum(axis=1)
-    )
-
-    # Report as positive magnitude for readability.
-    aggregated["Total Heat Transferred - Room to Pipes (J)"] = -room_to_pipes_raw
-
-    aggregated["Heat Transferred - HWH to Pipes (J)"] = (
-        aggregated["Total Net Heat Change (J)"]
-        + aggregated["Total Heat Transferred - Pipes to Room (J)"]
-        - aggregated["Total Heat Transferred - Room to Pipes (J)"]
-    )
-
-    aggregated["Net Radial Heat Loss from Pipes (J)"] = (
-        aggregated["Total Heat Transferred - Pipes to Room (J)"]
-        - aggregated["Total Heat Transferred - Room to Pipes (J)"]
-    )
-
-    summary = pd.DataFrame(
-        {
-            "Metric": [
-                "Total Net Heat Change (kJ)",
-                "Total Heat Transferred - Pipes to Room (kJ)",
-                "Total Heat Transferred - Room to Pipes (kJ)",
-                "Heat Transferred - HWH to Pipes (kJ)",
-                "Net Radial Heat Loss from Pipes (kJ)",
-            ],
-            "Value": [
-                aggregated["Total Net Heat Change (J)"].sum() / 1000,
-                aggregated["Total Heat Transferred - Pipes to Room (J)"].sum() / 1000,
-                aggregated["Total Heat Transferred - Room to Pipes (J)"].sum() / 1000,
-                aggregated["Heat Transferred - HWH to Pipes (J)"].sum() / 1000,
-                aggregated["Net Radial Heat Loss from Pipes (J)"].sum() / 1000,
-            ],
-        }
-    )
-
+    radial_w = frame("heat_flow", ordinary)
+    radial_j = frame("radial_heat_transferred", ordinary)
+    net_j = frame("net_heat_change", ordinary)
+    heater_j = frame("heater_heat_added", heaters)
+    totals = pd.DataFrame(index=times)
+    # A reversal within a reporting interval cancels the same amount
+    # in each direction. Count it in the directional totals only.
+    cancelled = pd.Series(0.0, index=times)
+    for name in ordinary:
+        for time, amount in records[name].get("radial_reversals_J", {}).items():
+            cancelled.at[time] += amount
+    totals["Pipes to room (J)"] = radial_j.clip(lower=0).sum(axis=1) + cancelled
+    totals["Room to pipes (J)"] = -radial_j.clip(upper=0).sum(axis=1) + cancelled
+    totals["Net radial out (J)"] = radial_j.sum(axis=1)
+    totals["Net pipe heat exchange (J)"] = net_j.sum(axis=1)
+    totals["Explicit heater input (J)"] = heater_j.sum(axis=1)
+    summary = pd.DataFrame({"Metric": totals.columns, "Total (kJ)": totals.sum().to_numpy() / 1000})
     return {
-        "Radial Heat Flowrate (W)": radial_heat_flowrate,
-        "Radial Heat Transferred (J)": radial_heat_transferred,
-        "Net Heat Change in Pipes (J)": net_heat_change,
-        "Aggregated Heat Transferred (J)": aggregated,
-        "Heat Loss (kJ)": summary,
+        "Heat Loss Summary (kJ)": summary,
+        "Aggregated Heat Transferred (J)": totals,
+        "Radial Heat Flowrate (W)": radial_w,
+        "Radial Heat Transferred (J)": radial_j,
+        "Net Heat Change in Pipes (J)": net_j,
+        "Heater Heat Added (J)": heater_j,
     }
-    
-
-def _normalise_heat_records(
-        q_dics: dict[str, dict[str, Any]],
-        duration: int,
-        time_step: int,
-        ) -> tuple[pd.Index, list[str]]:
-    times = pd.Index(range(0, duration + time_step, time_step), name="Time (s)")
-    link_names = [
-        name for name in q_dics
-        if name not in EXCLUDE_LINKS and not name.startswith("HWH")
-    ]
-    return times, link_names
-
-
-def _series_to_dataframe(
-        q_dics: dict[str, dict[str, Any]],
-        field_name: str,
-        duration: int,
-        time_step: int,
-        fill_first_value: float | None = None,
-        ) -> pd.DataFrame:
-    times, link_names = _normalise_heat_records(q_dics, duration, time_step)
-
-    data = {}
-    for link_name in link_names:
-        values = list(q_dics[link_name].get(field_name, []))
-
-        if fill_first_value is not None:
-            values = [fill_first_value] + values
-
-        values = values[:len(times)]
-        if len(values) < len(times):
-            values += [None] * (len(times) - len(values))
-
-        data[link_name] = values
-
-    return pd.DataFrame(data, index=times)
 
 
 def build_heat_loss_tables(
-        q_dics: dict[str, dict[str, Any]],
-        duration: int,
-        time_step: int,
-        ) -> dict[str, pd.DataFrame]:
-    radial_heat_flowrate = _series_to_dataframe(
-        q_dics=q_dics,
-        field_name="heat_flow",
-        duration=duration,
-        time_step=time_step,
-    )
+    q_dics: dict[str, dict[str, Any]],
+    duration: int,
+    time_step: int,
+) -> dict[str, pd.DataFrame]:
+    """Summarise a complete heat dictionary from time zero.
 
-    radial_heat_transferred = _series_to_dataframe(
-        q_dics=q_dics,
-        field_name="radial_heat_transferred",
-        duration=duration,
-        time_step=time_step,
-        fill_first_value=0.0,
-    )
+    Supply the duration and report interval in seconds. Current records
+    include time zero. For older interval-only records, both energy series
+    omit the initial zero and the power series includes it. A heater must
+    have explicit heater_heat_added records.
 
-    net_heat_change = _series_to_dataframe(
-        q_dics=q_dics,
-        field_name="net_heat_change",
-        duration=duration,
-        time_step=time_step,
-        fill_first_value=0.0,
-    )
-    
-    netQ="Net Heat Change in Pipes (J)"
-    pipes_to_room="Heat Transferred - Pipes to Room (J)"
-    room_to_pipes="Heat Transferred - Room to Pipes (J)"
-    HWH_to_pipes="Heat Transferred - HWH to Pipes (J)"
-    loss_pipes="Net Heat Loss from Pipes (J)"
+    For coupled runs and windows prefer ``build_coupled_heat_loss_tables``,
+    which uses the saved timestamps. Both interfaces return the same tables.
+    """
+    from .inputs import _seconds
 
-    aggregated = pd.DataFrame(index=radial_heat_transferred.index)
-
-    aggregated[netQ] = net_heat_change.sum(axis=1)
-
-    aggregated[pipes_to_room] = (
-        radial_heat_transferred.where(radial_heat_transferred > 0, 0.0).sum(axis=1)
-    )
-
-    aggregated[room_to_pipes] = (
-        radial_heat_transferred.where(radial_heat_transferred < 0, 0.0).sum(axis=1)
-    )
-    
-    aggregated[room_to_pipes] = -aggregated[room_to_pipes]
-
-    aggregated[HWH_to_pipes] = (
-        aggregated[netQ]
-        + aggregated[pipes_to_room]
-        - aggregated[room_to_pipes]
-    )
-
-    aggregated[loss_pipes] = (
-        aggregated[pipes_to_room]
-        - aggregated[room_to_pipes]
-    )
-
-    summary = pd.DataFrame(
-        {
-            "Metric": [
-                "Total Net Heat Change in Pipes (kJ)",
-                "Total Heat Transferred - Pipes to Room (kJ)",
-                "Total Heat Transferred - Room to Pipes (kJ)",
-                "Total Heat Transferred - HWH to Pipes (kJ)",
-                "Total Net Heat Loss from Pipes (kJ)",
-            ],
-            "Value": [
-                aggregated[netQ].sum() / 1000,
-                aggregated[pipes_to_room].sum() / 1000,
-                aggregated[room_to_pipes].sum() / 1000,
-                aggregated[HWH_to_pipes].sum() / 1000,
-                aggregated[loss_pipes].sum() / 1000,
-            ],
-        }
-    )
-
-    return {
-        "Radial Heat Flowrate (W)": radial_heat_flowrate,
-        "Radial Heat Transferred (J)": radial_heat_transferred,
-        "Net Heat Change in Pipes (J)": net_heat_change,
-        "Aggregated Heat Transferred (J)": aggregated,
-        "Heat Loss Summary (kJ)": summary,
-    }
+    duration = _seconds(duration, "duration", allow_zero=True)
+    time_step = _seconds(time_step, "time_step")
+    times = pd.Index(np.append(np.arange(0, duration, time_step), duration), name="Time (s)")
+    records = {}
+    ordinary, heaters = [], []
+    for name, row in q_dics.items():
+        kind = row.get("element_type", "heater" if "heater_heat_added" in row else "pipe")
+        if kind == "heater":
+            heaters.append(name)
+        elif kind == "pipe":
+            if "heater_heat_added" in row:
+                raise ValueError(f"{name}: heater input is attached to an ordinary pipe.")
+            ordinary.append(name)
+            # Older dictionaries stored one power per report but only one
+            # energy per interval. Current records already include time zero.
+            fields = ("radial_heat_transferred", "net_heat_change")
+            if all(key in row and len(row[key]) == len(times) - 1 for key in fields):
+                # Two truncated current series can have the same shape.
+                # Check the interval energies against the recorded powers
+                # before assigning an end time to each value.
+                power = row.get("heat_flow", ())
+                if len(power) != len(times) or not np.allclose(
+                    row["radial_heat_transferred"], np.asarray(power)[1:] * np.diff(times),
+                    rtol=1e-10, atol=1e-12,
+                ):
+                    raise ValueError(f"{name}: interval energies do not match the power records.")
+                row = dict(row)
+                for key in fields:
+                    row[key] = [0.0, *row[key]]
+            for time, amount in row.get("radial_reversals_J", {}).items():
+                if time not in times or time <= 0 or not math.isfinite(amount) or amount <= 0:
+                    raise ValueError(f"{name}: invalid radial reversal at {time} s.")
+        else:
+            continue
+        records[name] = row
+    return _recorded_heat_tables(records, times, ordinary, heaters)
 
 
 def export_heat_loss_tables(
-        tables: dict[str, pd.DataFrame],
-        network_name: str,
-        output_dir: str | Path = ".",
-        ) -> Path:
-    """
-    Export prebuilt heat-loss result tables to an Excel workbook.
-    """
+    tables: dict[str, pd.DataFrame],
+    network_name: str,
+    output_dir: str | Path = ".",
+    *,
+    note=None,
+) -> Path:
+    """Export prebuilt heat-loss result tables to an Excel workbook."""
     output_path = Path(output_dir) / f"heat_loss_{network_name}.xlsx"
 
-    with pd.ExcelWriter(output_path, engine="openpyxl") as writer:
-        for sheet_name, df in tables.items():
-            df.to_excel(writer, sheet_name=sheet_name)
+    with stage(note, f"EXPORT: Writing {output_path.name}"):
+        with pd.ExcelWriter(output_path, engine="openpyxl") as writer:
+            for i, (sheet_name, df) in enumerate(tables.items(), 1):
+                with stage(
+                    note,
+                    f"EXPORT: Heat worksheet {i}/{len(tables)} '{sheet_name}' ({len(df)} rows x {len(df.columns)} columns)",
+                ):
+                    df.to_excel(writer, sheet_name=sheet_name)
+            emit(note, f"EXPORT: Saving/compressing {output_path.name}; please wait...")
 
     return output_path
 
 
 def export_heat_loss_results(
-        q_dics,
-        network_name: str,
-        duration: int,
-        time_step: int,
-        output_dir: str | Path = ".",
+    q_dics,
+    network_name: str,
+    duration: int,
+    time_step: int,
+    output_dir: str | Path = ".",
 ) -> Path:
+    """Write a workbook from a complete heat dictionary starting at time zero."""
     tables = build_heat_loss_tables(
         q_dics=q_dics,
         duration=duration,
@@ -441,3 +167,180 @@ def export_heat_loss_results(
         network_name=network_name,
         output_dir=output_dir,
     )
+
+
+# ==========================================================================
+# Cumulative and peak radial heat exchange per link
+# ==========================================================================
+
+ENERGY = "Radial Heat Transferred (J)"
+J_PER_KWH = 3_600_000
+
+
+def _read_metadata(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def _relative_file(parent, relative):
+    path = (parent / relative).resolve()
+    if not path.is_relative_to(parent.resolve()):
+        raise ValueError(f"Saved output path leaves its directory: {relative}")
+    return path
+
+
+def _read_energy(run, part, frames, expected):
+    manifest = _relative_file(run, part["heat"])
+    table = _read_metadata(manifest)["tables"][ENERGY]
+    path = _relative_file(manifest.parent, table["file"])
+    df = pd.read_csv(path, index_col=0, dtype=np.float64)
+    if (
+        df.index.name not in ("Time (s)", "time_s", "_index_0")
+        or len(df) != frames
+        or table["rows"] != frames
+        or len(df.columns) != len(expected)
+        or set(df.columns) != set(expected)
+    ):
+        raise ValueError(f"Unexpected radial energy rows or link IDs: {path}")
+    return df
+
+
+def reduce_radial(run, label, lengths, duration, *, note=print, verify_indicators=True):
+    """Summarise one-second heat records without loading a complete time series.
+
+    Parameters
+    ----------
+    run : pathlib.Path
+        Folder containing a completed stream.
+    label : str
+        Progress label.
+    lengths : dict
+        Internal link IDs mapped to positive lengths [m].
+    duration : int
+        Expected duration [s].
+    note : callable or None
+        Optional progress callback.
+    verify_indicators : bool
+        Compare totals with the indicator summary when available.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Energy [J, kWh/m], peak power [W, W/m] and times [s] by link.
+    """
+    run = Path(run)
+    stream = _read_metadata(run / "stream_status.json")
+    summary = _read_metadata(run / "run_summary.json")["metadata"]
+    if (
+        stream["status"],
+        stream["report_frames"],
+        stream["last_report_time_s"],
+        stream["pending_chunk"],
+    ) != ("COMPLETED", duration + 1, duration, None) or (
+        summary["duration_s"],
+        summary["time_step_s"],
+        summary["complete"],
+    ) != (duration, 1, True):
+        raise ValueError(f"{label}: expected completed reports at every second.")
+    summary_path = run / "indicators" / "indicator_summary.json"
+    ledger = _read_metadata(summary_path) if verify_indicators or summary_path.is_file() else {}
+    expected = ledger if verify_indicators else None
+    # Recover the amount cancelled in each direction once, even when
+    # both the chunk index and the indicator CSV contain it.
+    positions = {key: i for i, key in enumerate(lengths)}
+    corrections = _radial_reversals(run, positions, ledger)
+    ids = tuple(lengths)
+    index = np.arange(len(ids))
+    length = np.asarray([lengths[k] for k in ids])
+    if not (np.isfinite(length).all() and np.all(length > 0)):
+        raise ValueError(f"{label}: missing or nonpositive pipe length.")
+    q_in, q_out, peak_in, peak_out, peak_gross = np.zeros((5, len(ids)))
+    last_in, last_out, t_peak_in, t_peak_out, t_peak_gross = np.zeros((5, len(ids)), dtype=np.int64)
+    n = count = 0
+    started = last_report = monotonic()
+    emit(note, f"{label}: reading saved radial heat chunks")
+    pipe_ids = set(ids)
+    with (run / "chunks.jsonl").open(encoding="utf-8-sig") as file:
+        for n, line in enumerate(file, 1):
+            part = json.loads(line)
+            frames = part["frames"]
+            if not isinstance(frames, int) or not 1 <= frames <= stream["chunk_frames"]:
+                raise ValueError(f"{label}: invalid report count in chunk {n}.")
+            df = _read_energy(run, part, frames, pipe_ids)
+            ts = np.arange(count, count + frames, dtype=np.int64)
+            if not np.array_equal(df.index.to_numpy(), ts):
+                raise ValueError(f"{label}: missing, repeated or misaligned report at {count} s.")
+            e = df.loc[:, ids].to_numpy(copy=False)
+            if not np.isfinite(e).all() or (count == 0 and np.any(e[0] != 0.0)):
+                raise ValueError(f"{label}: invalid radial energies at {count} s.")
+            gain, loss = np.maximum(-e, 0), np.maximum(e, 0)
+            if corrections:
+                for row, t in enumerate(ts):
+                    for name, amount in corrections.pop(t, {}).items():
+                        j = positions[name]
+                        gain[row, j] += amount
+                        loss[row, j] += amount
+            q_in += gain.sum(axis=0)
+            q_out += loss.sum(axis=0)
+            last_in = np.maximum(last_in, np.max(np.where(gain > 0, ts[:, None], 0), axis=0))
+            last_out = np.maximum(last_out, np.max(np.where(loss > 0, ts[:, None], 0), axis=0))
+            # Each report is one second long, so interval energies in J
+            # equal interval-mean rates in W. Retain the earliest tied peak.
+            for data, peak, stamp in (
+                (gain, peak_in, t_peak_in),
+                (loss, peak_out, t_peak_out),
+                (gain + loss, peak_gross, t_peak_gross),
+            ):
+                ix = np.argmax(data, axis=0)
+                value = data[ix, index]
+                hit = value > peak
+                peak[hit], stamp[hit] = value[hit], ts[ix[hit]]
+            count += frames
+            now = monotonic()
+            if now - last_report >= 30 or count == duration + 1:
+                rate = count / max(now - started, 0.01)
+                eta = max(0, duration + 1 - count) / rate / 60
+                emit(
+                    note,
+                    f"{label}: {count:,}/{duration + 1:,} reports ({100 * count / (duration + 1):.1f}%), ETA {eta:.1f} min",
+                )
+                last_report = now
+    if corrections or count != duration + 1 or n != stream["committed_chunks"]:
+        raise ValueError(f"{label}: incomplete chunk index ({count} reports in {n} chunks).")
+    energy = {"Q_in": q_in, "Q_out": q_out, "Q_gross": q_in + q_out}
+    peaks = {
+        "peak_gain": peak_in,
+        "peak_loss": peak_out,
+        "peak_gross": peak_gross,
+    }
+
+    for key, values in energy.items():
+        if expected is None:
+            break
+        want = float(expected[key.replace("Q_", "Q_r_", 1) + "_J"])
+        actual = float(values.sum())
+
+        if not math.isclose(actual, want, rel_tol=1e-9, abs_tol=0.05):
+            raise ValueError(
+                f"{label}: reconstructed {key} differs from the indicator ledger by {actual - want:.6g} J."
+            )
+
+    def stamp(a):
+        return pd.array([int(t) if t else None for t in a], dtype="Int64")
+
+    result = pd.DataFrame({"length_m": length}, index=pd.Index(ids, name="ID"))
+    for key, values in energy.items():
+        result[key + "_J"] = values
+        result[key + "_kWh_per_m"] = values / (J_PER_KWH * length)
+    for key, values in peaks.items():
+        result[key + "_W"] = values
+        result[key + "_W_per_m"] = values / length
+    for key, values in {
+        "Q_in_last_gain_s": last_in,
+        "Q_out_last_loss_s": last_out,
+        "Q_gross_last_exchange_s": np.maximum(last_in, last_out),
+        "peak_gain_time_s": t_peak_in,
+        "peak_loss_time_s": t_peak_out,
+        "peak_gross_time_s": t_peak_gross,
+    }.items():
+        result[key] = stamp(values)
+    return result

@@ -1,12 +1,11 @@
 dash
 numpy
-matplotlib
-toml
-xarray
-tqdm
 pandas
 scipy
-wntr
-pysimdeum
+wntr==1.3.2
+six
+setuptools>=68,<81
+plotly
 openpyxl
 xlsxwriter
+networkx

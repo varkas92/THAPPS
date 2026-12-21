@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THAPPS · spatial indicator dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#19283c;font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 30px 16px;background:#132b46;color:white}h1{font-size:25px;margin:0 0 6px;font-weight:650}header p{margin:0;color:#c8d6e7;max-width:1100px;line-height:1.5}
+.toolbar{position:sticky;top:0;background:white;z-index:20;display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:14px 26px;box-shadow:0 3px 12px #18314916}
+label.control{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#51647b;text-transform:uppercase;letter-spacing:.04em}
+select,input,button{font:inherit;color:#19334f;border:1px solid #ccd5e0;border-radius:7px;padding:8px 10px;background:white}
+button{cursor:pointer;background:#edf3f9}button:hover{background:#dce9f4}input[type=checkbox]{accent-color:#116d90}
+.check{padding-bottom:9px;white-space:nowrap}.search{width:230px}#status{padding:12px 28px 0;line-height:1.5;color:#4b5e76}
+.panels{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 24px}.panel{background:white;border:1px solid #dee5ed;border-radius:12px;overflow:hidden}
+.panelhead .small{font-size:13px;line-height:1.55;color:#4a6078}.panelhead .peak{margin:10px 0 3px}.panelhead{padding:15px 18px 12px;border-bottom:1px solid #e5eaf0}.panelhead h2{margin:0 0 8px;font-size:19px}.peak{line-height:1.55;font-size:13px}.peak strong{color:#007d76}
+.chart{height:clamp(510px,65vh,850px);width:100%;position:relative}
+.pipe-hover-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+.pipe-hover-stroke{fill:none;stroke:#00a5b5;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px #0d283d)}
+.pipe-hover-tooltip{position:absolute;z-index:9;pointer-events:none;max-width:min(310px,90%);padding:8px 10px;border:1px solid #64788d;border-radius:6px;background:rgba(255,255,255,.5);color:#172d49;box-shadow:0 2px 6px #102a432f;font-size:12px;line-height:1.4}
+[hidden]{display:none!important}
+.js-plotly-plot .hoverlayer .hovertext path{fill-opacity:.78}.legend{padding:5px 18px 12px;color:#607086;font-size:11px}
+.tables{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:0 24px 20px}.tablebox{background:white;border:1px solid #dee5ed;border-radius:12px;padding:14px 16px;overflow:auto;max-height:370px}
+.tablebox h3{margin:0 0 10px;font-size:15px}table{border-collapse:collapse;width:100%;font-size:11px}th{text-align:left;color:#65768b;position:sticky;top:0;background:white}
+th,td{padding:7px 5px;border-bottom:1px solid #edf0f4}tbody tr{cursor:pointer}tbody tr:hover{background:#eef6fc}
+.foot{padding:0 28px 24px;color:#5d6e82;line-height:1.6;font-size:12px;max-width:1250px}.small{font-size:11px;color:#6c7e92}
+#history{margin:0 24px 18px}
+.historyHead{padding:16px 18px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-bottom:1px solid #e5eaf0}
+.historyHead h2{font-size:18px;margin:0 auto 0 0}
+#historyTime{color:#50637a;font-size:13px}
+#historyPlot{height:335px}
+#historyNote{margin:0 18px 15px;line-height:1.5;color:#475c73;font-size:13px}
+#historyID{max-width:100%}
+@media(max-width:950px){.panels,.tables{grid-template-columns:1fr}.chart{height:490px}.toolbar{position:relative}header{padding:18px}}
+</style>
+<script>/*PLOTLY_LIBRARY*/</script>
+</head><body>
+<header><h1>THAPPS · spatial indicator dashboard</h1><p>/*ASSESSMENT_DESCRIPTION*/</p></header>
+<div class="toolbar">
+<label class="control">Map variable<select id="metric"></select></label>
+<label class="control" id="tlrpScaleControl" hidden>TLRP colour maximum<select id="tlrpScale">
+<option value="4">4</option><option value="6">6</option><option value="8">8</option>
+<option value="10">10</option><option value="12" selected>12</option><option value="full">Uncapped</option>
+</select></label>
+<label class="control">Location filter<select id="scope"><option value="all">All model links</option><option value="distribution">Distribution only</option><option value="cold_water_distribution">Cold distribution</option><option value="hot_water_distribution">Hot distribution</option><option value="production">Production</option><option value="circulation_return">Circulation return</option></select></label>
+<label class="control">View<select id="view"></select></label>
+<label class="control">Projection<select id="projection"><option value="2d">Top plan</option><option value="3d">3D · rotate and inspect elevations</option><option value="3dtop">3D · exact view from above</option></select></label>
+<label class="check"><input id="labels" type="checkbox" checked> Equipment / demand labels</label>
+<label class="check"><input id="diameters" type="checkbox"> Widths by internal diameter</label>
+<label class="check"><input type="checkbox" id="glow3d" checked> 3D hover glow</label><label class="check"><input id="shells" type="checkbox" checked> Tank envelopes</label>
+<label class="control">Find a link<input class="search" id="find" list="ids" placeholder="Paste an exact link ID"><datalist id="ids"></datalist></label>
+<button id="locate">Locate</button><button id="reset">Reset view</button>
+</div>
+<div id="status"></div>
+<div class="panels">/*CASE_PANELS*/</div>
+<section class="panel" id="history" hidden>
+<div class="historyHead">
+<h2>Saved time series</h2><span id="historyTime"></span>
+<label for="historyID">Location</label><select id="historyID"></select>
+<button id="historyLocate">Show on map</button>
+</div>
+<div id="historyPlot"></div>
+<p id="historyNote"></p>
+</section>
+<div style="padding:0 28px 10px"><label>Rank by &nbsp;<select id="rank"><option value="routes">Highest value in each route / group</option><option value="links">Individual links</option></select></label><span class="small"> &nbsp; Click a row to focus on that link. Route peaks avoid filling the list with adjacent mesh elements.</span></div>
+<div class="tables">/*CASE_TABLES*/</div>
+<div class="foot"><b>Reading this map.</b> A link’s temperature and TWBE can peak at different times. TWPE and fixed-link TLRP accumulate over the run. Fixed-location TLRP uses the temperature basis indicated for the run. Paired TLRP follows a water parcel. It does not measure disinfection. Grey marks links outside the selected scope or with missing values. The plan and orthographic 3D views use equal lengths per metre. Screen widths are symbolic.</div>
+<script>
+const DATA=/*MAP_DATA*/;
+const CASES=Object.keys(DATA.cases), byId={};
+CASES.forEach(c=>byId[c]=Object.fromEntries(DATA.cases[c].links.map(l=>[l.id,l])));
+const metric=document.getElementById('metric'),scope=document.getElementById('scope'),view=document.getElementById('view'),projection=document.getElementById('projection');
+Object.entries(DATA.metrics).filter(([k])=>!k.startsWith('lr')).forEach(([k,m])=>metric.add(new Option(m.label+(m.unit?' ('+m.unit+')':''),k)));
+Object.entries(DATA.views).forEach(([k,v])=>view.add(new Option(v.label,k)));
+const ids=[...new Set(CASES.flatMap(c=>DATA.cases[c].links.map(l=>l.id)))].sort();
+ids.forEach(id=>document.getElementById('ids').appendChild(new Option(id,id)));
+let selectedNode=null;
+let range=JSON.parse(JSON.stringify(DATA.views.full)),selected='',rendering=false,syncing=false,viewRevision=0,renderedProjection='2d';
+const sceneState={};
+const scales=[[0,'#000004'],[.15,'#280b53'],[.3,'#681c81'],[.45,'#a92e5e'],[.6,'#dc5039'],[.75,'#f98e09'],[.9,'#f7d13d'],[1,'#fcffa4']];
+function color(f){f=Math.max(0,Math.min(1,f));for(let i=1;i<scales.length;i++){if(f<=scales[i][0]){const a=scales[i-1],b=scales[i],q=(f-a[0])/(b[0]-a[0]);const rgb=h=>[1,3,5].map(j=>parseInt(h.slice(j,j+2),16));return 'rgb('+rgb(a[1]).map((v,j)=>Math.round(v+(rgb(b[1])[j]-v)*q)).join(',')+')'}}return scales.at(-1)[1]}
+function esc(x){return String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\"','&quot;').replaceAll("'",'&#39;')}
+function fmt(x){return x==null?'not available':Number(x).toFixed(3)}
+function fmtMetric(x,key){return key.startsWith('heat')&&x!==null&&x>0&&x<.001?x.toExponential(2):fmt(x)}
+function clock(t){
+    if(t==null)return 'not recorded';
+    if(DATA.start_clock_s==null)return 't = '+Number(t).toFixed(3)+' s';
+    const ms=Math.round(t*1000),s=Math.floor(ms/1000)+DATA.start_clock_s;
+    const pad=x=>String(x).padStart(2,'0');
+    return DATA.day_names[Math.floor(s/86400)%7]+' '+pad(Math.floor(s/3600)%24)+':'+
+        pad(Math.floor(s/60)%60)+':'+pad(s%60)+(ms%1000?'.'+String(ms%1000).padStart(3,'0'):'');
+}
+function timeText(l,key){
+if(key.startsWith('heat')){
+ if(l.values[key]==null)return 'No radial result for this link';
+ if(l.values[key]===0)return 'No exchange for this metric';
+ return clock(l.times[key])+(key.startsWith('heatPeak')?' · first peak interval end':' · last contributing interval end');
+}
+if(key==='domain')return 'Static input classification';
+if(key==='wall')return clock(DATA.duration_s)+' · cumulative at the end of the run';
+const t=l.times[key];
+if(t==null)return 'Time not recorded';
+if(key==='fixedTreatment')return clock(t)+' · first attainment of the final value';
+return DATA.start_clock_s==null?clock(t):clock(t)+' · t = '+t+' s';
+}
+function applies(l){const s=scope.value;return s==='all'||s==='distribution'&&['cold_water_distribution','hot_water_distribution'].includes(l.domain)||l.domain===s}
+function active(c){return DATA.cases[c].links.filter(l=>applies(l)&&l.values[metric.value]!==null)}
+// Locate the symbol halfway along the drawn polyline, including bends.
+function middle(l){
+    const p=l.points;
+    const lengths=p.slice(1).map((q,i)=>Math.hypot(...q.map((x,j)=>x-p[i][j])));
+    let d=lengths.reduce((sum,v)=>sum+v,0)/2;
+    for(let i=0;i<lengths.length;i++){
+        if(d<=lengths[i])return p[i].map((x,j)=>x+(p[i+1][j]-x)*(lengths[i]?d/lengths[i]:0));
+        d-=lengths[i];
+    }
+    return p.at(-1);
+}
+function text(l,key){const v=l.values[key];let t='<b>'+esc(l.id)+'</b><br>'+DATA.metrics[key].label+': <b>'+(DATA.metrics[key].categorical?DATA.metrics[key].categories[v].label:fmtMetric(v,key))+' '+DATA.metrics[key].unit+'</b><br>'+timeText(l,key)+'<br>'+esc(l.domain.replaceAll('_',' '))+'<br>'+esc(l.route.replaceAll('_',' '))+(l.group?' · group '+esc(l.group):'')+'<br>Internal diameter '+l.diameter_mm.toFixed(1)+' mm · length '+l.length_m.toFixed(3)+' m';
+
+
+if(key==='bulkD'||key==='bulkSrc'){const ld=l.values[key==='bulkD'?'lrD':'lrSrc'],lf=l.values[key==='bulkD'?'lrFullD':'lrFullSrc'];const low=l.paired_minimum_at_peak?.[key];t+='<br>Lower bound at same link / peak time: '+(low==null?'not available in this export':fmt(low/3600)+' equivalent h')+'<br><b>Same retained history as the maximum:</b>';
+if(l.paired_at_peak?.[key])t+='<br>Alternative-reference exposure: '+fmt(l.paired_at_peak[key].alternative_s==null?null:l.paired_at_peak[key].alternative_s/3600)+' equivalent h';
+t+='<br>TLRP in distribution: '+fmt(ld)+' log10 potential<br>TLRP full pathway: '+fmt(lf)+' log10 potential<br>TLRP outside distribution: '+fmt(lf==null||ld==null?null:lf-ld)+' log10 potential<br>Treatment is paired with this TWBE history and time.';}
+if(key==='wall'&&l.values.fixedTreatment!=null)t+='<br>Fixed-link TLRP: '+fmt(l.values.fixedTreatment)+' log10 potential';
+return t}
+function arrays(){return {x:[],y:[],z:[]}}
+function segment(a,l){l.points.forEach(p=>{a.x.push(p[0]);a.y.push(p[1]);a.z.push(p[2])});a.x.push(null);a.y.push(null);a.z.push(null)}
+function lineTrace(a,line,is3){const t={type:is3?'scatter3d':'scattergl',mode:'lines',x:a.x,y:a.y,line:line,hoverinfo:'skip',showlegend:false};if(is3)t.z=a.z;return t}
+function niceTick(span){const raw=Math.max(span/6,1e-6),power=10**Math.floor(Math.log10(raw));return [1,2,5,10].find(v=>v*power>=raw)*power}
+function pointInView(l){for(let i=1;i<l.points.length;i++){const a=l.points[i-1],b=l.points[i];let lo=0,hi=1;for(let k=0;k<2;k++){const r=k?range.y:range.x,v=b[k]-a[k];if(Math.abs(v)<1e-12){if(a[k]<r[0]||a[k]>r[1]){lo=1;hi=0;break}}else{const u=(r[0]-a[k])/v,w=(r[1]-a[k])/v;lo=Math.max(lo,Math.min(u,w));hi=Math.min(hi,Math.max(u,w));}}if(lo<=hi)return a.map((v,k)=>v+(b[k]-v)*(lo+hi)/2)}return null}
+function capturePlanRange(){const el=document.getElementById('map'+CASES[0]);const live=el._fullLayout||el.layout;if(!live)return;for(const axis of ['x','y']){const values=live[axis+'axis']?.range;if(values?.length===2&&values.every(Number.isFinite)&&values[1]>values[0])range[axis]=[...values]}}
+function fitDepth(){const span=Math.max(range.x[1]-range.x[0],1e-9);let l=selected?CASES.map(c=>byId[c][selected]).find(Boolean):null,p=l?pointInView(l):null;
+if(!p){const visible=CASES.flatMap(c=>active(c)).filter(l=>pointInView(l));l=visible.sort((a,b)=>b.values[metric.value]-a.values[metric.value])[0];p=l?pointInView(l):null}
+const z=p?p[2]:(range.z[0]+range.z[1])/2;range.z=[z-span/2,z+span/2]}
+function baseSceneAspect(){const spans=['x','y','z'].map(k=>Math.max(range[k][1]-range[k][0],1e-9));return {x:2*spans[0]/spans[1],y:2,z:2*spans[2]/spans[1]}}
+function initialCamera(){return {up:{x:0,y:0,z:1},center:{x:0,y:0,z:0},eye:projection.value==='3dtop'?{x:0,y:-1e-6,z:2}:{x:2/Math.sqrt(3),y:-2/Math.sqrt(3),z:2/Math.sqrt(3)}}}
+function layout(c){const is3=projection.value!=='2d';const l={margin:{l:43,r:48,t:15,b:38},paper_bgcolor:'white',plot_bgcolor:'#fff',showlegend:false,hovermode:is3?'closest':false,hoverlabel:{bgcolor:'rgba(255,255,255,.78)',font:{size:12,color:'#172d49'}},uirevision:projection.value+'-'+viewRevision,dragmode:is3?'turntable':'pan'};
+if(is3){const tick=niceTick(range.x[1]-range.x[0]),base=baseSceneAspect(),state=sceneState[c]?.revision===viewRevision?sceneState[c]:null,zoom=state?.zoom||1;
+const camera=state?.camera||initialCamera();
+l.scene={xaxis:{title:{text:'x (m)'},range:[...range.x],dtick:tick},yaxis:{title:{text:'y (m)'},range:[...range.y],dtick:tick},zaxis:{title:{text:'z (m)'},range:[...range.z],dtick:tick},aspectmode:'manual',aspectratio:{x:base.x*zoom,y:base.y*zoom,z:base.z*zoom},dragmode:'turntable',camera:{...camera,projection:{type:'orthographic'}},uirevision:projection.value+'-'+viewRevision};}
+
+else{l.xaxis={title:{text:'x (m)'},range:range.x,gridcolor:'#edf1f6',zeroline:false};l.yaxis={title:{text:'y (m)'},range:range.y,scaleanchor:'x',scaleratio:1,gridcolor:'#edf1f6',zeroline:false};}return l}
+function pipeWidth(l,is3){return document.getElementById('diameters').checked&&l.kind!=='heater'?l.diameter_mm*3/16:(is3?5:2.7)}
+function ranked(c){let ls=active(c).slice().sort((a,b)=>b.values[metric.value]-a.values[metric.value]);if(document.getElementById('rank').value==='routes'&&ls.some(l=>l.route)){const seen=new Set();ls=ls.filter(l=>{if(!l.route)return true;const k=l.route+'|'+l.group+'|'+l.domain;if(seen.has(k))return false;seen.add(k);return true})}return ls.slice(0,18)}
+function table(c){if(metric.value==='domain'){const div=document.getElementById('table'+c);div.innerHTML='<table><thead><tr><th>Classification</th><th>Links</th><th>Length (m)</th></tr></thead><tbody>'+DATA.metrics.domain.categories.map((cat,i)=>{const ls=DATA.cases[c].links.filter(l=>l.values.domain===i&&applies(l));return '<tr><td>'+cat.label+'</td><td>'+ls.length+'</td><td>'+ls.reduce((a,l)=>a+l.length_m,0).toFixed(3)+'</td></tr>'}).join('')+'</tbody></table>';return;}const ls=ranked(c),key=metric.value;const div=document.getElementById('table'+c);div.innerHTML='';const tab=document.createElement('table');tab.innerHTML='<thead><tr><th>Link / route</th><th>Value</th><th>Time or basis</th></tr></thead>';const body=document.createElement('tbody');ls.forEach(l=>{const row=document.createElement('tr');[l.id+(l.route?' / '+l.route.replaceAll('_',' '):'')+(l.group?' · G'+l.group:''),fmtMetric(l.values[key],key)+' '+DATA.metrics[key].unit,timeText(l,key)].forEach(x=>{const td=document.createElement('td');td.textContent=x;row.appendChild(td)});row.onclick=()=>focus(l.id,c);body.appendChild(row)});tab.appendChild(body);div.appendChild(tab)}
+// In plan view use the distance to the drawn pipe, in screen pixels.
+// In 3D Plotly picks the visible pipe's interior hit points with scene depth.
+function nearestPipe2d(links,x,y,project,width){
+    let lowest=Infinity,ties=[];
+    for(const link of links){
+        const pts=link.points.map(project);let d2=Infinity;
+        for(let i=1;i<pts.length;i++){
+            const [ax,ay]=pts[i-1],[bx,by]=pts[i];
+            const dx=bx-ax,dy=by-ay,length2=dx*dx+dy*dy;
+            const f=length2?Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/length2)):0;
+            d2=Math.min(d2,(x-ax-f*dx)**2+(y-ay-f*dy)**2);
+        }
+        if(d2>Math.max(5,width(link)/2+2)**2)continue;
+        if(d2<lowest){lowest=d2;ties=ties.filter(h=>h.d2<=lowest+.2);}
+        if(d2<=lowest+.2)ties.push({link,pts,d2});
+    }
+    if(!ties.length)return null;
+    const best=ties.find(h=>h.link.id===selected)||ties[0];
+    return {...best,alternatives:ties.filter(h=>h!==best).map(h=>h.link)};
+}
+function hidePipe2d(el){
+    const h=el._pipeHover2d;
+    if(h){h.svg.style.display='none';h.tip.hidden=true;}
+}
+function showPipe2d(el,x,y){
+    const layout=el._fullLayout,xa=layout?.xaxis,ya=layout?.yaxis;
+    if(!xa||!ya)return;
+    const left=xa._offset,top=ya._offset,right=left+xa._length,bottom=top+ya._length;
+    if(x<left||x>right||y<top||y>bottom){hidePipe2d(el);return;}
+    const hit=nearestPipe2d(el._hoverPipes,x,y,p=>[left+xa.l2p(p[0]),top+ya.l2p(p[1])],l=>pipeWidth(l,false));
+    if(!hit){hidePipe2d(el);return;}
+    if(!el._pipeHover2d){
+        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        const path=document.createElementNS(svg.namespaceURI,'polyline');
+        const dot=document.createElementNS(svg.namespaceURI,'circle');
+        svg.classList.add('pipe-hover-overlay');path.classList.add('pipe-hover-stroke');dot.classList.add('pipe-hover-stroke');
+        svg.append(path,dot);
+        const tip=document.createElement('div');tip.classList.add('pipe-hover-tooltip');
+        el.append(svg,tip);el._pipeHover2d={svg,path,dot,tip};
+    }
+    const {svg,path,dot,tip}=el._pipeHover2d;
+    svg.style.display='';
+    svg.style.clipPath=`inset(${top}px ${Math.max(0,el.clientWidth-right)}px ${Math.max(0,el.clientHeight-bottom)}px ${left}px)`;
+    const a=hit.pts[0],flat=hit.pts.every(([px,py])=>Math.hypot(px-a[0],py-a[1])<.2);
+    path.style.display=flat?'none':'';dot.style.display=flat?'':'none';
+    if(flat){dot.setAttribute('cx',a[0]);dot.setAttribute('cy',a[1]);dot.setAttribute('r',4);}
+    else path.setAttribute('points',hit.pts.map(p=>p.join(',')).join(' '));
+    const other=hit.alternatives.filter(l=>l.id!==hit.link.coincident_peer);
+    const content=text(hit.link,metric.value)+(other.length?'<br><i>Also at this point in plan: '+
+        other.slice(0,4).map(l=>esc(l.id)+' ('+esc(l.domain.replaceAll('_',' '))+')').join(', ')+
+        (other.length>4?'…':'')+'. Use the location filter or Locate to select one.</i>':'');
+    if(tip.innerHTML!==content)tip.innerHTML=content;
+    tip.hidden=false;
+    const w=tip.offsetWidth,h=tip.offsetHeight;
+    tip.style.left=Math.max(4,x+14+w<el.clientWidth?x+14:x-w-14)+'px';
+    tip.style.top=Math.max(4,Math.min(y+12,el.clientHeight-h-4))+'px';
+}
+function pipeHitTrace3d(links,key){
+    const a=arrays(),names=[],tips=[];
+    for(const l of links){
+        const details=text(l,key);
+        for(let i=1;i<l.points.length;i++){
+            const p=l.points[i-1],q=l.points[i];
+            const n=Math.max(3,Math.min(180,Math.ceil(Math.hypot(...p.map((v,j)=>v-q[j]))/.15)));
+            for(let k=0;k<n;k++){
+                const s=(k+.5)/n;
+                a.x.push(p[0]+(q[0]-p[0])*s);a.y.push(p[1]+(q[1]-p[1])*s);a.z.push(p[2]+(q[2]-p[2])*s);
+                names.push(l.id);tips.push(details);
+            }
+        }
+    }
+    return {type:'scatter3d',mode:'markers',...a,meta:'pipe-hits',customdata:names,text:tips,
+            hovertemplate:'%{text}<extra></extra>',marker:{size:7,color:'#153b5a',opacity:.015},showlegend:false};
+}
+function hidePipe3d(el){
+    if(el._pipeHover3d)el._pipeHover3d.svg.style.display='none';
+}
+// Read the same camera transforms that Plotly uses to position its 3D tooltip.
+// The glow is an SVG overlay: no WebGL trace or camera update occurs on hover.
+function pipeClipPoint(scene,p){
+    const scale=scene.dataScale, axes=scene.fullSceneLayout;
+    let v=p.map((x,i)=>axes[['xaxis','yaxis','zaxis'][i]].r2l(x)*scale[i]).concat(1);
+    for (const k of ['model','view','projection']){
+        const m=scene.glplot.cameraParams[k];
+        if(!m||m.length!==16)return null;
+        v=[0,1,2,3].map(r=>m[r]*v[0]+m[r+4]*v[1]+m[r+8]*v[2]+m[r+12]*v[3]);
+    }
+    return v.every(Number.isFinite)&&v[3]>0?[v[0]/v[3],v[1]/v[3]]:null;
+}
+function showPipe3d(el,c,ev){
+    if(projection.value==='2d'||rendering||el._pipeDragging||!document.getElementById('glow3d')?.checked)return;
+    try{
+        const hit=ev?.points?.[0], trace=hit?.fullData||hit?.data;
+        if(trace?.meta!=='pipe-hits'){hidePipe3d(el);return;}
+        const id=hit.customdata??trace.customdata?.[hit.pointNumber];
+        const link=byId[c][id], scene=el._fullLayout?.scene?._scene, canvas=scene?.glplot?.canvas;
+        if(!link||!scene?.glplot?.cameraParams||!canvas){hidePipe3d(el);return;}
+        const chart=el.getBoundingClientRect(),r=canvas.getBoundingClientRect();
+        const left=r.left-chart.left,top=r.top-chart.top;
+        if(!r.width||!r.height){hidePipe3d(el);return;}
+        const pts=link.points.map(p=>pipeClipPoint(scene,p));
+        if(pts.some(p=>!p)){hidePipe3d(el);return;}
+        if(!el._pipeHover3d){
+            const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+            const path=document.createElementNS(svg.namespaceURI,'polyline');
+            svg.classList.add('pipe-hover-overlay');path.classList.add('pipe-hover-stroke');
+            svg.append(path);el.append(svg);el._pipeHover3d={svg,path};
+        }
+        const {svg,path}=el._pipeHover3d;
+        const clip=`inset(${top}px ${Math.max(0,chart.width-left-r.width)}px ${Math.max(0,chart.height-top-r.height)}px ${left}px)`;
+        const line=pts.map(([x,y])=>`${left+(.5+.5*x)*r.width},${top+(.5-.5*y)*r.height}`).join(' ');
+        if(svg.style.clipPath!==clip)svg.style.clipPath=clip;
+        if(path.getAttribute('points')!==line)path.setAttribute('points',line);
+        svg.style.display='';
+    }catch(_){
+        // A browser/Plotly build without accessible projection data still has
+        // the ordinary native hover tooltip and a working 3D scene.
+        hidePipe3d(el);
+    }
+}
+function attachPipeHover(el,c){
+    if(!el._pipeHoverListeners){
+        el._pipeHoverListeners=true;
+        el.addEventListener('pointermove',ev=>{
+            if(projection.value!=='2d'){
+                el._pipeDragging=!!ev.buttons;
+                if(el._pipeDragging)hidePipe3d(el);
+                return;
+            }
+            el._pipeCursor=ev.buttons?null:[ev.clientX,ev.clientY];
+            if(el._pipeHoverFrame)return;
+            el._pipeHoverFrame=requestAnimationFrame(()=>{
+                el._pipeHoverFrame=null;
+                const cursor=el._pipeCursor;
+                if(!cursor||rendering||projection.value!=='2d'){hidePipe2d(el);return;}
+                const box=el.getBoundingClientRect();
+                showPipe2d(el,cursor[0]-box.left,cursor[1]-box.top);
+            });
+        });
+        el.addEventListener('pointerleave',()=>{el._pipeCursor=null;el._pipeDragging=false;hidePipe2d(el);hidePipe3d(el);});
+        el.addEventListener('pointerdown',()=>{el._pipeCursor=null;el._pipeDragging=true;hidePipe2d(el);hidePipe3d(el);});
+        el.addEventListener('pointerup',()=>{el._pipeDragging=false;});
+        el.addEventListener('wheel',()=>hidePipe3d(el),{passive:true});
+        el.on('plotly_hover',ev=>showPipe3d(el,c,ev));
+        el.on('plotly_unhover',()=>hidePipe3d(el));
+    }
+}
+
+const tlrpScale=document.getElementById('tlrpScale');
+const isTLRP=key=>key==='fixedTreatment'||key.startsWith('lr');
+function colourRange(key){
+ const original=DATA.metrics[key].range;
+ return isTLRP(key)&&tlrpScale.value!=='full'?[0,Number(tlrpScale.value)]:original;
+}
+function makeTraces(c){const key=metric.value,m=DATA.metrics[key],is3=projection.value!=='2d',data=DATA.cases[c],ls=active(c),keep=new Set(ls.map(l=>l.id)),traces=[],grey=new Map(),bins=new Map(),[lo,hi]=colourRange(key);
+data.links.forEach(l=>{if(!keep.has(l.id)){const width=document.getElementById('diameters').checked?pipeWidth(l,is3):(is3?2:1.1);if(!grey.has(width))grey.set(width,arrays());segment(grey.get(width),l)}else{const bin=m.categorical?l.values[key]:Math.min(49,Math.max(0,Math.floor((l.values[key]-lo)/(hi-lo||1)*50))),width=pipeWidth(l,is3),id=bin+'|'+width;if(!bins.has(id))bins.set(id,{...arrays(),bin,width});segment(bins.get(id),l)}});
+grey.forEach((a,width)=>traces.push(lineTrace(a,{color:'#cdd5df',width},is3)));
+bins.forEach(b=>{if(b.x.length)traces.push(lineTrace(b,{color:m.categorical?m.categories[b.bin].color:color((b.bin+.5)/50),width:b.width},is3))});
+if(!is3){const vertical=ls.filter(l=>l.points.every(p=>Math.hypot(l.points[0][0]-p[0],l.points[0][1]-p[1])<1e-8)).sort((a,b)=>a.values[key]-b.values[key]);traces.push({type:'scattergl',mode:'markers',x:vertical.map(l=>l.points[0][0]),y:vertical.map(l=>l.points[0][1]),text:vertical.map(l=>text(l,key)),hoverinfo:'skip',marker:{size:6,color:vertical.map(l=>m.categorical?m.categories[l.values[key]].color:color((l.values[key]-lo)/(hi-lo||1)))},showlegend:false})}
+if(is3)traces.push(pipeHitTrace3d(ls,key));
+const barScales=m.categorical?m.categories.flatMap((cat,i)=>[[i/4,cat.color],[(i+1)/4,cat.color]]):scales;
+const bar={type:is3?'scatter3d':'scatter',mode:'markers',x:[null,null],y:[null,null],hoverinfo:'skip',marker:{color:[lo,hi],colorscale:barScales,cmin:m.categorical?-.5:lo,cmax:m.categorical?3.5:hi,showscale:!m.categorical,colorbar:{...(m.categorical?{tickvals:[0,1,2,3],ticktext:m.categories.map(c=>c.label)}:{}),...(isTLRP(key)&&tlrpScale.value!=='full'?{tickvals:[0,hi/4,hi/2,hi*3/4,hi],ticktext:[0,hi/4,hi/2,hi*3/4,'≥'+hi]}:{}),title:{text:m.unit},len:.65,thickness:11,tickfont:{size:10}}},showlegend:false};if(is3)bar.z=[null,null];traces.push(bar);
+['tmv','fixture'].forEach(kind=>{const ns=data.nodes.filter(n=>kind==='tmv'?n.role==='tmv':['basin','toilet','shower','demand'].includes(n.role));const t={type:is3?'scatter3d':'scattergl',mode:document.getElementById('labels').checked?'markers+text':'markers',x:ns.map(n=>n.x),y:ns.map(n=>n.y),text:ns.map(n=>n.label||n.id),textposition:kind==='tmv'?'top center':'bottom center',textfont:{size:kind==='tmv'?10:9,color:kind==='tmv'?'#86318e':'#667a8e'},customdata:ns.map(n=>n.id),hoverinfo:'skip',marker:{symbol:is3?'circle':'circle-open',size:kind==='tmv'?7:4,color:kind==='tmv'?'#ac55b0':'#778ca2',line:{color:kind==='tmv'?'white':'#778ca2',width:1}},showlegend:false};if(is3)t.z=ns.map(n=>n.z);traces.push(t)});
+const tanks=data.heaters||data.links.filter(l=>l.kind==='heater');const tpoints=tanks.map(l=>l.x==null?middle(l):[l.x,l.y,(l.z0+l.z1)/2]);const tanktrace={type:is3?'scatter3d':'scattergl',mode:document.getElementById('labels').checked?'markers+text':'markers',x:tpoints.map(p=>p[0]),y:tpoints.map(p=>p[1]),text:tanks.map(l=>l.id),textposition:'bottom center',textfont:{size:9,color:'#65768a'},marker:{symbol:is3?'circle':'circle-open',size:is3?8:13,color:'#65768a'},hoverinfo:'skip',showlegend:false};if(is3)tanktrace.z=tpoints.map(p=>p[2]);traces.push(tanktrace);
+for(const pump of data.pumps||[]){const t={type:is3?'scatter3d':'scattergl',mode:document.getElementById('labels').checked?'markers+text':'markers',x:[pump.point[0]],y:[pump.point[1]],text:[pump.id],textposition:'top center',textfont:{size:11,color:'#376400'},hoverinfo:'skip',marker:{symbol:'circle',size:is3?10:14,color:'#A0FF00',line:{color:'#376400',width:2}},showlegend:false};if(is3)t.z=[pump.point[2]];traces.push(t)}
+if(document.getElementById('shells').checked)for(const tank of data.tanks||[]){const a=arrays();const angles=Array.from({length:65},(_,i)=>i*2*Math.PI/64);for(const z of is3?[tank.z0,tank.z1]:[tank.z0]){for(const q of angles){a.x.push(tank.x+tank.radius_m*Math.cos(q));a.y.push(tank.y+tank.radius_m*Math.sin(q));a.z.push(z)}a.x.push(null);a.y.push(null);a.z.push(null)}if(is3)for(let i=0;i<8;i++){const q=i*Math.PI/4;for(const z of [tank.z0,tank.z1]){a.x.push(tank.x+tank.radius_m*Math.cos(q));a.y.push(tank.y+tank.radius_m*Math.sin(q));a.z.push(z)}a.x.push(null);a.y.push(null);a.z.push(null)}const tr=lineTrace(a,{color:'#9b8667',width:1.5,dash:'dash'},is3);tr.opacity=.7;tr.hoverinfo='skip';tr.text=tank.id+' equivalent water envelope diameter '+(tank.radius_m*2).toFixed(2)+' m<br>'+tank.envelope_basis;traces.push(tr)}
+if(ls.length&&key!=='domain'){const l=ls.reduce((a,b)=>a.values[key]>=b.values[key]?a:b),p=middle(l);const peak={type:is3?'scatter3d':'scatter',mode:'markers',x:[p[0]],y:[p[1]],text:[text(l,key)],hoverinfo:'skip',marker:{symbol:is3?'diamond':'star',size:is3?9:17,color:'#08bba6',line:{color:'#102a43',width:1.5}},showlegend:false};if(is3)peak.z=[p[2]];traces.push(peak);
+document.getElementById('peak'+c).innerHTML='<strong>'+fmtMetric(l.values[key],key)+' '+m.unit+'</strong> · <b>'+esc(l.id)+'</b><br>'+timeText(l,key);
+}else document.getElementById('peak'+c).textContent=key==='domain'?'Static input classification · not an indicator or a maximum':'No applicable values in this location filter.';
+if(selectedNode?.id===c){
+    const n=selectedNode.node;
+    const point={type:is3?'scatter3d':'scatter',mode:'markers+text',x:[n.x],y:[n.y],
+        marker:{size:is3?11:16,color:'#ffffff',line:{color:'#007797',width:3}},
+        text:[n.id],textposition:'top center',textfont:{size:13,color:'#005778'},
+        hoverinfo:'skip',showlegend:false};
+    if(is3)point.z=[n.z];
+    traces.push(point);
+}
+if(selected&&byId[c][selected]){const l=byId[c][selected],p=middle(l);const a=arrays();segment(a,l);traces.push(lineTrace(a,{color:'#0089d0',width:is3?10:6},is3));const t={type:is3?'scatter3d':'scatter',mode:'markers',x:[p[0]],y:[p[1]],marker:{size:12,color:'#fff',line:{color:'#0089d0',width:3}},text:[text(l,key)],hoverinfo:'skip',showlegend:false};if(is3)t.z=[p[2]];traces.push(t)}
+return is3?traces:traces.map(t=>t.type==='scattergl'?{...t,type:'scatter'}:t)}
+async function renderNow(){rendering=true;window.mapReady=false;document.getElementById('tlrpScaleControl').hidden=!isTLRP(metric.value);const key=metric.value;let note=key.startsWith('lr')?'TLRP is paired with each link\'s governing TWBE history and its peak time; these are not independent treatment maxima.':key==='fixedTreatment'?(DATA.fixed_location_temperature==='inner_surface'?'Fixed-location TLRP uses modelled inner-surface temperatures. It describes treatment potential only.':'Fixed-location TLRP uses link bulk temperatures. It describes treatment potential only.'):key==='wall'?'TWPE accumulates over the full run. The map and ranked links show all selected locations without applying a treatment screen.':key.startsWith('bulk')?'TWBE: per-link maxima of transported histories; peak times are stored separately for the selected reference.':'Each coloured link may peak at a different time.';
+document.querySelectorAll('.peakbutton').forEach(btn=>{btn.disabled=key==='domain';btn.hidden=key==='domain'});
+if(key==='domain')note='Blue indicates cold distribution, red hot distribution, dark grey production and light grey the circulation return.';
+if(key==='temperature')note='Per-link maximum bulk temperatures. '+(Object.values(DATA.temperature_coverage).some(v=>v.known<v.total)?'Links without recorded maxima appear in grey. ':'Complete physical-link coverage. ')+Object.entries(DATA.temperature_coverage).map(([k,v])=>DATA.cases[k].label+': '+v.known+'/'+v.total+' links').join(' · ');
+if(key.startsWith('heat')){
+ note=key.startsWith('heatPeak')?'Largest one-second mean rate per metre. Time marks the end of the first second at the peak.':'Total per metre over the assessment. Time marks the end of the last second contributing to this total.';
+ note+=' Gross exchange adds heat gain and heat loss, including both directions within a second. Grey links may lack heat records. The model excludes intrinsic tank losses.';
+}
+if(key==='fixedTreatment')note+=' The colour limit leaves all numerical values unchanged.';
+if(key==='age')note='Maximum over report times of each link’s volume-mean source-relative age; heating does not reset it.';
+document.getElementById('status').textContent=note+' Hover over a link for details. '+(selected?'Selected: '+selected:'');
+await Promise.all(CASES.map(async c=>{const el=document.getElementById('map'+c);hidePipe2d(el);hidePipe3d(el);await Plotly.react('map'+c,makeTraces(c),layout(c),{responsive:true,scrollZoom:true,displaylogo:false,toImageButtonOptions:{format:'png',filename:c+'_'+key+'_map',scale:2},modeBarButtonsToRemove:['lasso2d','select2d','orbitRotation','resetCameraLastSave3d']});el._hoverPipes=active(c);table(c);attachPipeHover(el,c)}));rendering=false;renderedProjection=projection.value;window.mapReady=true}
+let renderingQueue=Promise.resolve();
+function render(){
+    renderingQueue=renderingQueue.catch(()=>{}).then(renderNow).catch(err=>{
+        document.getElementById('status').textContent=err.message;
+        console.error(err);
+    }).finally(()=>{rendering=false;});
+    return renderingQueue;
+}
+tlrpScale.onchange=render;
+document.getElementById('glow3d').onchange=()=>{for(const c of CASES)hidePipe3d(document.getElementById('map'+c))};
+
+function focus(id,c){
+const found=(c?byId[c][id]:null)||CASES.map(k=>byId[k][id]).find(Boolean);
+if(!found){document.getElementById('status').textContent='Unknown link ID. Choose an ID from the list.';return;}
+viewRevision++;selectedNode=null;selected=id;
+const p=middle(found),span=Math.max(1.8,Math.min(10,found.length_m+1));range={x:[p[0]-span,p[0]+span],y:[p[1]-span,p[1]+span],z:[Math.min(...found.points.map(p=>p[2]))-.4,Math.max(...found.points.map(p=>p[2]))+.4]};document.getElementById('find').value=id;if(projection.value!=='2d')fitDepth();render()}
+function reset(){viewRevision++;selectedNode=null;selected='';document.getElementById('find').value='';range=JSON.parse(JSON.stringify(DATA.views[view.value]));if(projection.value!=='2d')fitDepth();render()}
+metric.onchange=()=>{selected='';render()};scope.onchange=()=>{selected='';render()};view.onchange=reset;projection.onchange=()=>{const fromPlan=renderedProjection==='2d',zooms=Object.fromEntries(CASES.map(c=>[c,sceneState[c]?.revision===viewRevision?sceneState[c].zoom:1]));if(projection.value!=='2d'&&fromPlan){capturePlanRange();fitDepth()}viewRevision++;if(projection.value!=='2d')for(const c of CASES)sceneState[c]={revision:viewRevision,zoom:fromPlan?1:zooms[c]||1,camera:initialCamera()};render()};document.getElementById('diameters').onchange=()=>render();document.getElementById('shells').onchange=()=>render();document.getElementById('labels').onchange=()=>render();document.getElementById('rank').onchange=()=>CASES.forEach(table);
+document.getElementById('locate').onclick=()=>focus(document.getElementById('find').value.trim());document.getElementById('reset').onclick=reset;document.getElementById('find').onkeydown=e=>{if(e.key==='Enter')document.getElementById('locate').click()};
+// Optional saved reports are independent of the whole-run indicator layers.
+function initialiseSeries(){
+    const panel=document.getElementById('history'), select=document.getElementById('historyID');
+    const choices=[];
+    for(const id of CASES){
+        const c=DATA.cases[id];
+        if(!c.series)continue;
+        for(const trace of c.series.traces){
+            const prefix=CASES.length>1?c.label+' · ':'';
+            select.add(new Option(prefix+trace.kind+' '+trace.id,String(choices.length)));
+            choices.push({id,trace,times:c.series.times_s});
+        }
+    }
+    if(!choices.length)return;
+    panel.hidden=false;
+    const locate=document.getElementById('historyLocate');
+    function draw(){
+        const {id,trace,times}=choices[select.selectedIndex];
+        const node=trace.kind==='Node', flow=node?'Demand':'Flow';
+        const el=document.getElementById('historyPlot');
+        const start=times[0], end=times.at(-1), one=times.length===1;
+        const n=DATA.cases[id].nodes.find(n=>n.id===trace.id);
+        locate.hidden=node?!n:!byId[id][trace.id];
+        locate.onclick=()=>{
+            if(node){
+                selectedNode={id,node:n};
+                selected='';
+                viewRevision++;
+                range={x:[n.x-2,n.x+2],y:[n.y-2,n.y+2],z:[n.z-2,n.z+2]};
+                document.getElementById('find').value='';
+                render();
+            }else focus(trace.id,id);
+            document.getElementById('map'+id).scrollIntoView({block:'center'});
+        };
+        const count=one?'1 report':times.length.toLocaleString('en-GB')+' reports';
+        const interval=DATA.start_clock_s==null
+            ? (one?'t = '+start:start+'–'+end)+' s'
+            : one?clock(start):clock(start)+' – '+clock(end);
+        document.getElementById('historyTime').textContent=count+' · '+interval;
+        document.getElementById('historyNote').textContent=node
+            ? 'At an idle outlet the node temperature describes a stored state. Check the demand before interpreting it as delivered water.'
+            : 'Temperature is the link bulk value. Positive flow follows the direction of the link in the INP.';
+        // Give nearly constant series a visible reference scale. Retain every original value.
+        const scale={};
+        let lo=Infinity,hi=-Infinity;
+        for(const t of trace.temperature_C){lo=Math.min(lo,t);hi=Math.max(hi,t);}
+        if(hi-lo<1)scale.range=[(hi+lo-1)/2,(hi+lo+1)/2];
+        const common={type:'scatter',x:times,mode:one?'markers':'lines',marker:{size:8}};
+        const traces=[
+            {...common,name:'Water temperature',y:trace.temperature_C,line:{color:'#006f80',width:2.5},
+             hovertemplate:'%{y:.3f} °C<extra></extra>'},
+            {...common,name:flow,y:trace.flow_L_min,yaxis:'y2',line:{color:'#9b4c18',width:2,shape:'hv'},
+             hovertemplate:flow+' %{y:.3f} L/min<extra></extra>'}
+        ];
+        const axis={gridcolor:'#e3ebf1',zerolinecolor:'#b8c7d6',automargin:true};
+        return Plotly.react(el,traces,{
+            margin:{l:85,r:30,t:14,b:56},font:{family:'Segoe UI, sans-serif',color:'#324961'},
+            xaxis:{...axis,title:{text:'Elapsed time (s)'},anchor:'y2',hoverformat:'.3f'},
+            yaxis:{...axis,...scale,title:{text:'Temperature (°C)'},domain:[.42,1]},
+            yaxis2:{...axis,title:{text:flow+' (L/min)'},domain:[0,.31],rangemode:'tozero'},
+            showlegend:false,hovermode:'x unified',dragmode:'zoom'
+        },{responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d']});
+    }
+    select.onchange=draw;
+    draw();
+}
+initialiseSeries();
+
+metric.value='wall';
+document.querySelectorAll('.peakbutton').forEach(btn=>btn.onclick=()=>{const c=btn.dataset.case,ls=active(c);if(ls.length){const best=ls.reduce((a,b)=>a.values[metric.value]>=b.values[metric.value]?a:b);focus(best.id,c)}});
+render().then(()=>CASES.forEach(c=>{document.getElementById('map'+c).on('plotly_relayout',ev=>{
+if(rendering||syncing)return;
+if(projection.value!=='2d'){
+ const previous=sceneState[c]?.revision===viewRevision?sceneState[c]:{revision:viewRevision,zoom:1};
+ const camera=ev['scene.camera'];if(camera)previous.camera=JSON.parse(JSON.stringify(camera));
+ const ratio=ev['scene.aspectratio'];if(ratio){const base=baseSceneAspect();const factors=['x','y','z'].map(k=>ratio[k]/base[k]);if(factors.every(v=>Number.isFinite(v)&&v>0)){previous.zoom=factors[0];if(Math.max(...factors)-Math.min(...factors)>Math.max(...factors)*1e-7){syncing=true;Plotly.relayout('map'+c,{'scene.aspectmode':'manual','scene.aspectratio':{x:base.x*previous.zoom,y:base.y*previous.zoom,z:base.z*previous.zoom}}).finally(()=>syncing=false);}}}
+ sceneState[c]=previous;return;
+}
+const u={};['xaxis','yaxis'].forEach(axis=>{if(ev[axis+'.range']){u[axis+'.range']=ev[axis+'.range'];range[axis[0]]=u[axis+'.range']}else if(ev[axis+'.range[0]']!==undefined){u[axis+'.range']=[ev[axis+'.range[0]'],ev[axis+'.range[1]']];range[axis[0]]=u[axis+'.range']}});if(Object.keys(u).length){syncing=true;Promise.all(CASES.filter(k=>k!==c).map(k=>Plotly.relayout('map'+k,u))).finally(()=>syncing=false)}})}));
+window.testMapState=()=>({cases:CASES,metric:metric.value,scope:scope.value,projection:projection.value,selected:selected,ready:window.mapReady});
+</script></body></html>
