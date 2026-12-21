@@ -16,9 +16,12 @@ header{height:var(--head);background:var(--nav);color:white;display:flex;align-i
 #cameraBar button{border-radius:6px;height:30px;font-weight:600;gap:6px}
 #cameraBar button[aria-pressed=true]{background:var(--teal);color:white}
 #cameraHint{color:var(--muted)}
+#cameraHint button{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+#cameraBar #cameraHint button{padding:0 3px}
+#cameraHint button:hover{background:var(--mint);text-decoration-thickness:2px}
 #cameraFit{box-shadow:-5px 0 0 -4px var(--line);margin-left:5px}
 .mapPane canvas:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
-@media(max-width:1100px){#cameraHint{display:none}}
+@media(max-width:1100px){#cameraHint span{display:none}}
 @media(max-width:730px){
  #cameraBar{padding:7px 9px;gap:5px}
  #cameraBar button{height:34px;padding:0 8px}
@@ -476,17 +479,31 @@ function resetCamera(){
 function mapCursor(){
  return $('view').value!=='3d'||dragMode==='pan'?'grab':dragMode==='rotate'?'crosshair':'zoom-in'
 }
+const cameraText=document.createElement('span');
+const switch3D=document.createElement('button');
+switch3D.type='button';
+switch3D.textContent='Switch to 3D from this view';
 function setTool(tool){
  dragMode=tool;
- document.querySelector('.cameraModes').hidden=$('view').value!=='3d';
- $('cameraReset').hidden=$('view').value!=='3d';
+ const in3D=$('view').value==='3d';
+ document.querySelector('.cameraModes').hidden=!in3D;
+ $('cameraReset').hidden=!in3D;
  $$('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));
- $('cameraHint').textContent={rotate:'Drag to rotate · Shift-drag to pan · Scroll to zoom',pan:'Drag to move the network · Scroll to zoom',zoom:'Drag up to zoom in or down to zoom out'}[tool];
- if($('view').value!=='3d')$('cameraHint').textContent='Drag to pan · Scroll to zoom · Switch to 3D from this view';
+ cameraText.textContent=in3D
+  ? {rotate:'Drag to rotate · Shift-drag to pan · Scroll to zoom',pan:'Drag to move the network · Scroll to zoom',zoom:'Drag up to zoom in or down to zoom out'}[tool]
+  : 'Drag to pan · Scroll to zoom · ';
+ switch3D.hidden=in3D;
  for(const m of modes)layers[m].canvas.style.cursor=mapCursor();
  hideTips()
 }
 function setupCamera(){
+ $('cameraHint').replaceChildren(cameraText,switch3D);
+ switch3D.onclick=()=>{
+  const projection=$('view');
+  projection.value='3d';
+  projection.dispatchEvent(new Event('change',{bubbles:true}));
+  document.querySelector('[data-tool="rotate"]').focus({preventScroll:true})
+ };
  $$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
  $('cameraFit').onclick=fit;
  $('cameraReset').onclick=resetCamera;
@@ -727,6 +744,7 @@ function showSettings(on){
 settings.onclick=()=>showSettings(menu.hidden);
 document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('.display'))showSettings(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){showSettings(false);settings.focus()}});
+
 
 function appendShell(items,lines,color,content){
  const group={};
