@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Compare school plumbing designs and five-day simulations in THAPPS, or replay a short baseline test in an individual dashboard.">
+<title>School example · THAPPS</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#112d43;--muted:#466073;--teal:#006963;--line:#d6e1e6;--soft:#f4f7f9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--soft);font:16px/1.52 "Segoe UI",system-ui,sans-serif}
+.frame{width:min(1216px,92%);margin:auto}
+a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}a:focus-visible{outline:3px solid #e17814;outline-offset:4px;border-radius:4px}
+header{background:var(--ink);color:white}
+header .frame,.brand,footer,.links{display:flex;align-items:center;flex-wrap:wrap}
+header .frame{min-height:70px;gap:16px;padding:13px 0}
+header a{color:inherit;text-decoration:none}header a:hover{text-decoration:underline}
+.brand{font-size:23px;font-weight:750;letter-spacing:.02em;gap:11px}
+.section{border-left:1px solid #67818f;padding-left:19px;font-size:16px;font-weight:520}
+header .repo{margin-left:auto;color:#ceeeeb;font-size:14px}
+h1,h2,p{margin:0}
+.intro{padding:clamp(28px,4.7vw,60px) 0 28px}
+h1{font-size:clamp(30px,3.25vw,46px);letter-spacing:-.035em;line-height:1.15}
+.intro p{margin-top:12px;color:var(--muted);font-size:17px;max-width:58em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.9vw,24px)}
+article{display:flex;flex-direction:column;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:white;box-shadow:0 2px 5px #16344b08}
+article:hover,article:focus-within{border-color:#76ada8;box-shadow:0 4px 10px #16344b10}
+article img{width:100%;height:auto;display:block;aspect-ratio:2 / 1;background:#fafcfc;border-bottom:1px solid var(--line)}
+.caption{padding:21px 22px 24px;flex:1}
+.label{font-size:13px;font-weight:650;color:var(--teal);letter-spacing:.01em}
+h2{font-size:clamp(19px,1.62vw,23px);letter-spacing:-.025em;line-height:1.27;margin:7px 0 9px}
+h2 a{color:inherit;text-decoration:none}
+h2 a:after{content:"";position:absolute;inset:0}
+h2 a:hover{text-decoration:underline}
+.caption p,.note{font-size:15px;color:var(--muted)}
+.links{padding:16px 22px;gap:10px;justify-content:space-between;border-top:1px solid #e2ebef}
+.links a{position:relative;font-size:15px;font-weight:650;text-decoration:none}
+.links a:hover{text-decoration:underline}
+.links .save{display:inline-flex;align-items:center;gap:6px;font-weight:450;color:var(--muted);font-size:14px}
+.more{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:25px 0 28px}
+.more p{font-size:15px}
+.more a{font-weight:600}
+.note{font-size:14px;line-height:1.6;max-width:87ch}
+footer.frame{margin-top:32px;border-top:1px solid var(--line);padding:18px 0 32px;gap:7px 18px;color:var(--muted);font-size:13px}
+footer a{color:inherit}
+footer span{margin-right:auto}
+@media(max-width:950px){.grid{gap:12px}.caption,.links{padding:16px}.links{align-items:baseline;flex-direction:column}.more{align-items:baseline;flex-direction:column;gap:12px}}
+@media(max-width:760px){.frame{width:min(540px,91%)}.grid{grid-template-columns:1fr;gap:20px}.links{flex-direction:row}.section{font-size:14px;padding-left:12px}header .frame{gap:12px;min-height:60px}.brand{font-size:19px;gap:7px}.brand svg{width:28px}header .repo{display:none}.intro p{font-size:16px}.caption,.links{padding:18px 20px}h2{font-size:22px}footer span{width:100%}}
+</style></head>
+<body>
+<header><div class="frame">
+<a class="brand" href="https://github.com/varkas92/THAPPS"><svg width="35" height="34" viewBox="0 0 35 34" fill="none" aria-hidden="true"><path d="M5 7H28V27H17V17H5Z" stroke="#56d6c4" stroke-width="2.6" stroke-linejoin="round"/><g fill="white"><circle cx="5" cy="7" r="3.2"/><circle cx="28" cy="7" r="3.2"/><circle cx="17" cy="17" r="3.2"/><circle cx="28" cy="27" r="3.2"/></g></svg>THAPPS</a>
+<span class="section">School example</span>
+<a class="repo" href="https://github.com/varkas92/THAPPS/tree/main/examples/school">School guide on GitHub ↗</a>
+</div></header>
+<main class="frame">
+<div class="intro"><h1>Explore the school network</h1>
+<p>Compare the plumbing designs, see how they perform or follow the flow through a single pipe. Open any example in your browser, or save its HTML file to use offline.</p></div>
+<div class="grid">
+<article>
+<img src="school/design.png" width="1080" height="540" alt="Oblique view of the relocated technical room and its connecting pipework">
+<div class="caption"><div class="label">Seven design comparisons</div>
+<h2><a href="school/design.html">Network design maps</a></h2>
+<p>Trace changes in routing, internal diameter and insulation. Start with S0 and S1 to see where the return insulation changed.</p></div>
+<div class="links"><a href="school/design.html" aria-label="Open the network design maps">Open maps →</a><a class="save" href="school/design.html" download="Network_Design_Maps.html" aria-label="Save network design maps as HTML">↓ Save HTML · 1.6 MB</a></div>
+</article>
+<article>
+<img src="school/performance.png" width="1080" height="540" alt="Thermal exposure in the S1 technical room, with link FM_L011 marked">
+<div class="caption"><div class="label">Five days · Eight configurations</div>
+<h2><a href="school/performance.html">Network performance maps</a></h2>
+<p>Compare energy use and thermal exposure across the school. Select <strong>S1 / S2 · Heat traps</strong> to inspect the technical rooms side by side.</p></div>
+<div class="links"><a href="school/performance.html" aria-label="Open the network performance maps">Open maps →</a><a class="save" href="school/performance.html" download="Network_Performance_Maps.html" aria-label="Save network performance maps as HTML">↓ Save HTML · 11.7 MB</a></div>
+</article>
+<article>
+<img src="school/S0.png" width="1080" height="540" alt="Water temperatures in the baseline heating and circulation pipework">
+<div class="caption"><div class="label">Baseline · 121-second test</div>
+<h2><a href="school/S0.html">S0 dashboard</a></h2>
+<p>Select <strong>All</strong> and press <strong>Play</strong> to follow circulation before the first water draws. Inspect a pipe or heater. The maxima cover this short test only.</p></div>
+<div class="links"><a href="school/S0.html" aria-label="Open the S0 dashboard">Open dashboard →</a><a class="save" href="school/S0.html" download="S0_121s.html" aria-label="Save S0 dashboard as HTML">↓ Save HTML · 3.9 MB</a></div>
+</article>
+</div>
+<div class="more">
+<p>Change a tap demand in the <a href="school/mixers_and_heaters.html">interactive mixer and heater guide</a>.</p>
+<p><a href="https://github.com/varkas92/THAPPS/tree/main/examples/school#try-the-example">Run the school example ↗</a></p></div>
+<p class="note">The performance maps show saved simulations, including the original S1 run and the corrected S7X starting conditions. Results from the current THAPPS release may differ slightly.</p>
+</main>
+<footer class="frame"><span>THAPPS · Kevin Vargas</span><a href="CC-BY-4.0.txt">School data · CC BY 4.0</a><a href="LICENSE.txt">Software · BSD 3-Clause</a></footer>
+</body></html>
