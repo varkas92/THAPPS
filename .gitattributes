@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.xlsx binary
+*.gz binary
+*.png binary
+*.zip binary
+examples/school/inputs/** -text

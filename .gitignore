@@ -1,0 +1,45 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE
+.spyproject/
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Results
+Results/
+results/
+
+# Temporary outputs
+*.html
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python packaging and local environments
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Handwritten, offline worked examples
+!/docs/interactive/*.html
+
+# Standard dashboard template
+!/thapps/assets/network_dashboard.html
+
+# Local lint cache
+.ruff_cache/
+
+# Local results, launchers and download packages
+*.thplots
+*.viewer.pyz
+Open *.cmd
+*.thplots.part*
+THAPPS_S0.zip
+*.zip.part
+.pytest_cache/

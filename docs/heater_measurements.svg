@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 540" width="1160" height="540" role="img" aria-labelledby="title desc">
+<title id="title">Hot-water system measurement links</title>
+<desc id="desc">Arrows show intended flow. A and B mark the fresh inlet and the bank outlet. C bypasses the heaters. D supplies the network after mixing. E returns from the loop and splits towards F at heater 3 and G at the cold inlet. H and I measure the two mixer ports directly. J is an optional branch meter.</desc>
+<rect width="1160" height="540" rx="14" fill="#f6f9fb"/>
+<circle cx="35" cy="30" r="10" fill="#163749" stroke="none" stroke-width="0"/>
+<text x="54" y="36" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="start">Required for the table</text>
+<circle cx="299" cy="30" r="9" fill="#fff" stroke="#163749" stroke-width="2.5"/>
+<text x="317" y="36" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="start">Optional measurement</text>
+<path d="M586 30H624" fill="none" stroke="#163749" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(627 30) rotate(0)" fill="#163749" d="M2 0L-16 -9V9Z"/>
+<text x="637" y="36" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="start">Intended flow</text>
+<circle cx="838" cy="30" r="6" fill="#007665" stroke="none" stroke-width="0"/>
+<text x="852" y="36" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="start">Junction</text>
+<path d="M25 57H1135" fill="none" stroke="#d7e2e8" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24 236H106V138H232 M106 236V345H698" fill="none" stroke="#2471aa" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(82 236) rotate(0)" fill="#2471aa" d="M2 0L-16 -9V9Z"/>
+<circle cx="106" cy="236" r="7" fill="#2471aa" stroke="none" stroke-width="0"/>
+<path transform="translate(227 138) rotate(0)" fill="#2471aa" d="M2 0L-16 -9V9Z"/>
+<path transform="translate(651 345) rotate(0)" fill="#2471aa" d="M2 0L-16 -9V9Z"/>
+<path d="M302 138H334 M404 138H436 M506 138H810V200" fill="none" stroke="#b24521" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(331 138) rotate(0)" fill="#b24521" d="M2 0L-16 -9V9Z"/>
+<path transform="translate(433 138) rotate(0)" fill="#b24521" d="M2 0L-16 -9V9Z"/>
+<path transform="translate(804 138) rotate(0)" fill="#b24521" d="M2 0L-16 -9V9Z"/>
+<path transform="translate(810 197) rotate(90)" fill="#b24521" d="M2 0L-16 -9V9Z"/>
+<path d="M698 345H810V275" fill="none" stroke="#68549c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(810 279) rotate(-90)" fill="#68549c" d="M2 0L-16 -9V9Z"/>
+<path d="M847 236H1106V338 M928 236V138H1106" fill="none" stroke="#68549c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="928" cy="236" r="7" fill="#68549c" stroke="none" stroke-width="0"/>
+<path transform="translate(1106 327) rotate(90)" fill="#68549c" d="M2 0L-16 -9V9Z"/>
+<path transform="translate(1095 138) rotate(0)" fill="#68549c" d="M2 0L-16 -9V9Z"/>
+<path d="M471 333V357" fill="none" stroke="#f6f9fb" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1106 382V478H471V180 M471 412H698V345" fill="none" stroke="#007665" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(471 184) rotate(-90)" fill="#007665" d="M2 0L-16 -9V9Z"/>
+<path transform="translate(698 352) rotate(-90)" fill="#007665" d="M2 0L-16 -9V9Z"/>
+<path transform="translate(515 478) rotate(180)" fill="#007665" d="M2 0L-16 -9V9Z"/>
+<path transform="translate(932 478) rotate(180)" fill="#007665" d="M2 0L-16 -9V9Z"/>
+<path transform="translate(612 412) rotate(0)" fill="#007665" d="M2 0L-16 -9V9Z"/>
+<circle cx="471" cy="412" r="7" fill="#007665" stroke="none" stroke-width="0"/>
+<circle cx="698" cy="345" r="7" fill="#007665" stroke="none" stroke-width="0"/>
+<rect x="232" y="96" width="70" height="84" rx="17" fill="#fdf0e9" stroke="#b24521" stroke-width="2"/>
+<text x="267" y="145" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle">H1</text>
+<rect x="334" y="96" width="70" height="84" rx="17" fill="#fdf0e9" stroke="#b24521" stroke-width="2"/>
+<text x="369" y="145" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle">H2</text>
+<rect x="436" y="96" width="70" height="84" rx="17" fill="#fdf0e9" stroke="#b24521" stroke-width="2"/>
+<text x="471" y="145" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle">H3</text>
+<text x="369" y="81" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="500" text-anchor="middle">Heaters in series</text>
+<circle cx="810" cy="236" r="38" fill="#f2edfa" stroke="#68549c" stroke-width="2"/>
+<text x="810" y="242" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">TMV</text>
+<text x="49" y="212" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="500" text-anchor="middle">Fresh water</text>
+<rect x="1037" y="330" width="106" height="52" rx="9" fill="#f2edfa" stroke="#68549c" stroke-width="2"/>
+<text x="1090" y="362" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600" text-anchor="middle">Main loop</text>
+<rect x="1096" y="111" width="54" height="54" rx="9" fill="#f2edfa" stroke="#68549c" stroke-width="2"/>
+<text x="1123" y="144" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle">East</text>
+<circle cx="821" cy="478" r="25" fill="#e0f4ef" stroke="#007665" stroke-width="2"/>
+<path d="M831 465L807 478L831 491Z" fill="#007665"/>
+<text x="821" y="435" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">Pump</text>
+<circle cx="161" cy="138" r="20" fill="#163749" stroke="#fff" stroke-width="2.8"/>
+<text x="161" y="144.3" fill="#fff" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">A</text>
+<text x="157" y="100" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">ColdFeed</text>
+<circle cx="569" cy="138" r="20" fill="#163749" stroke="#fff" stroke-width="2.8"/>
+<text x="569" y="144.3" fill="#fff" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">B</text>
+<text x="578" y="100" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">BankOutlet</text>
+<circle cx="275" cy="345" r="20" fill="#fff" stroke="#163749" stroke-width="2.8"/>
+<text x="275" y="351.3" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">C</text>
+<text x="275" y="304" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">FreshBypass</text>
+<circle cx="888" cy="236" r="20" fill="#fff" stroke="#163749" stroke-width="2.8"/>
+<text x="888" y="242.3" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">D</text>
+<text x="906" y="288" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">MixedOutlet</text>
+<circle cx="631" cy="478" r="20" fill="#fff" stroke="#163749" stroke-width="2.8"/>
+<text x="631" y="484.3" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">E</text>
+<text x="631" y="522" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">CommonReturn</text>
+<circle cx="471" cy="245" r="20" fill="#fff" stroke="#163749" stroke-width="2.8"/>
+<text x="471" y="251.3" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">F</text>
+<text x="365" y="251" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">ReturnToBank</text>
+<circle cx="565" cy="412" r="20" fill="#fff" stroke="#163749" stroke-width="2.8"/>
+<text x="565" y="418.3" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">G</text>
+<text x="550" y="386" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">ReturnToMixer</text>
+<circle cx="725" cy="138" r="20" fill="#fff" stroke="#163749" stroke-width="2.8"/>
+<text x="725" y="144.3" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">H</text>
+<text x="725" y="100" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">MixerHotIn</text>
+<circle cx="810" cy="336" r="20" fill="#fff" stroke="#163749" stroke-width="2.8"/>
+<text x="810" y="342.3" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">I</text>
+<text x="900" y="343" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">MixerColdIn</text>
+<circle cx="1015" cy="138" r="20" fill="#fff" stroke="#163749" stroke-width="2.8"/>
+<text x="1015" y="144.3" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle">J</text>
+<text x="1007" y="100" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">EastSupply</text>
+<text x="76" y="460" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">TMV</text>
+<text x="55" y="488" fill="#163749" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="500" text-anchor="start">Thermostatic mixing valve</text>
+</svg>
