@@ -1,8 +1,8 @@
-# THAPPS
+# <img src="docs/thapps.svg" width="38" height="38" align="absbottom" alt=""> THAPPS
 
 **Open source** · [BSD 3-Clause licence](LICENSE) · [How to cite THAPPS](#citation-and-reuse)
 
-**THAPPS is a Python package for simulating water systems in buildings.** The Thermo-Hydraulic Analyser for Premise Plumbing Systems couples EPANET hydraulics with heat transfer. It tracks water through the pipes and adjusts thermostatic mixing valves as inlet temperatures change.
+**THAPPS is a Python package for simulating water systems in buildings.** The Thermo-Hydraulic Analyser for Premise Plumbing Systems uses [WNTR](https://github.com/USEPA/WNTR) to run [EPANET 2.2](https://www.epa.gov/water-research/epanet) for the hydraulic calculations. THAPPS couples the resulting flows with its heat transfer model and adjusts thermostatic mixing valves as inlet temperatures change.
 
 **The network dashboard is the main way to view the results of a THAPPS run.** Explore [saved results in your browser](#explore-a-five-day-school-simulation) without installing anything. To simulate your own network, install the package and supply your model files.
 

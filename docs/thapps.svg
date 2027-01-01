@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="123 108 492 492"><defs>
+<linearGradient id="thapps-zeb-baseL-midL" gradientUnits="userSpaceOnUse" x1="161" y1="503" x2="161" y2="326" color-interpolation="sRGB"><stop offset="0" stop-color="#2615FF"/><stop offset="0.15254237" stop-color="#2615FF"/><stop offset="0.84745763" stop-color="#B310CB"/><stop offset="1" stop-color="#B310CB"/></linearGradient>
+<linearGradient id="thapps-zeb-baseF-midF" gradientUnits="userSpaceOnUse" x1="378.5" y1="558" x2="378.5" y2="376.5" color-interpolation="sRGB"><stop offset="0" stop-color="#2615FF"/><stop offset="0.14876033" stop-color="#2615FF"/><stop offset="0.85123967" stop-color="#B310CB"/><stop offset="1" stop-color="#B310CB"/></linearGradient>
+<linearGradient id="thapps-zeb-baseR-midR" gradientUnits="userSpaceOnUse" x1="576.5" y1="500" x2="576.5" y2="326" color-interpolation="sRGB"><stop offset="0" stop-color="#2615FF"/><stop offset="0.15517241" stop-color="#2615FF"/><stop offset="0.84482759" stop-color="#B310CB"/><stop offset="1" stop-color="#B310CB"/></linearGradient>
+<linearGradient id="thapps-zeb-midL-topL" gradientUnits="userSpaceOnUse" x1="161" y1="326" x2="358.5" y2="151" color-interpolation="sRGB"><stop offset="0" stop-color="#B310CB"/><stop offset="0.10232027" stop-color="#B310CB"/><stop offset="0.89767973" stop-color="#FF4649"/><stop offset="1" stop-color="#FF4649"/></linearGradient>
+<linearGradient id="thapps-zeb-midF-topR" gradientUnits="userSpaceOnUse" x1="378.5" y1="376.5" x2="576.5" y2="151" color-interpolation="sRGB"><stop offset="0" stop-color="#B310CB"/><stop offset="0.08997289" stop-color="#B310CB"/><stop offset="0.91002711" stop-color="#FF4649"/><stop offset="1" stop-color="#FF4649"/></linearGradient>
+<linearGradient id="thapps-zeb-midR-topR" gradientUnits="userSpaceOnUse" x1="576.5" y1="326" x2="576.5" y2="151" color-interpolation="sRGB"><stop offset="0" stop-color="#B310CB"/><stop offset="0.15428571" stop-color="#B310CB"/><stop offset="0.84571429" stop-color="#FF4649"/><stop offset="1" stop-color="#FF4649"/></linearGradient>
+</defs>
+<g fill="none" stroke-width="23" stroke-linecap="round">
+<path d="M161 503L378.5 558" stroke="#2615FF"/>
+<path d="M378.5 558L576.5 500" stroke="#2615FF"/>
+<path d="M161 503L161 326" stroke="url(#thapps-zeb-baseL-midL)"/>
+<path d="M378.5 558L378.5 376.5" stroke="url(#thapps-zeb-baseF-midF)"/>
+<path d="M576.5 500L576.5 326" stroke="url(#thapps-zeb-baseR-midR)"/>
+<path d="M161 326L378.5 376.5" stroke="#B310CB"/>
+<path d="M161 326L358.5 151" stroke="url(#thapps-zeb-midL-topL)"/>
+<path d="M378.5 376.5L576.5 151" stroke="url(#thapps-zeb-midF-topR)"/>
+<path d="M576.5 326L576.5 151" stroke="url(#thapps-zeb-midR-topR)"/>
+<path d="M358.5 151L576.5 151" stroke="#FF4649"/>
+</g>
+<g stroke="#FFFFFF" stroke-width="7">
+<circle cx="161" cy="503" r="23.5" fill="#2615FF"/>
+<circle cx="378.5" cy="558" r="23.5" fill="#2615FF"/>
+<circle cx="576.5" cy="500" r="23.5" fill="#2615FF"/>
+<circle cx="161" cy="326" r="23.5" fill="#B310CB"/>
+<circle cx="378.5" cy="376.5" r="23.5" fill="#B310CB"/>
+<circle cx="576.5" cy="326" r="23.5" fill="#B310CB"/>
+<circle cx="358.5" cy="151" r="23.5" fill="#FF4649"/>
+<circle cx="576.5" cy="151" r="23.5" fill="#FF4649"/>
+</g></svg>
